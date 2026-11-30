@@ -54,11 +54,11 @@ class HeaderMenuPageTest {
   void 서비스_안내와_처리방침은_메뉴_줄에만_있음() throws Exception {
     String html = fetch("/index.html");
     String menu = between(html, "<div id=\"menuLinks\"", "</div>");
-    assertThat(menu).contains("href=\"about.html\" data-i18n=\"menu.about\">서비스 안내</a>", "href=\"privacy.html\" data-i18n=\"menu.privacy\">개인정보 처리방침</a>");
+    assertThat(menu).contains("href=\"/about.html\" data-i18n=\"menu.about\">서비스 안내</a>", "href=\"/privacy.html\" data-i18n=\"menu.privacy\">개인정보 처리방침</a>");
     assertThat(menu).contains("<button id=\"logoutBtn\" type=\"button\" class=\"menu-link\" hidden data-i18n=\"menu.logout\">로그아웃</button>");
     // 상단 바 바깥 단추로는 없음
-    assertThat(html.split("href=\"about.html\"", -1)).hasSize(2);
-    assertThat(html.split("href=\"privacy.html\"", -1)).hasSize(2);
+    assertThat(html.split("href=\"/about.html\"", -1)).hasSize(2); // /events/번호 아래에서도 맞게 절대 주소
+    assertThat(html.split("href=\"/privacy.html\"", -1)).hasSize(2);
     assertThat(html).contains("<button id=\"mobileMenuBtn\" type=\"button\" aria-label=\"메뉴\" data-i18n-attr=\"aria-label:menu.label\" aria-expanded=\"false\">☰</button>");
   }
 

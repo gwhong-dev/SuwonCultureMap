@@ -46,24 +46,26 @@ var mapSearchTyping = false; // 마지막 filterMarkers 가 치는 중 규칙을
 
 // ===== 모바일 레이아웃 상태값 (아래 '모바일 레이아웃' 영역에서 사용) =====
 var mobileQuery = window.matchMedia("(max-width: 1024px)");
-var initialParams = new URLSearchParams(location.search); // 처음 들어온 주소의 ?event= · route=
+var initialParams = new URLSearchParams(location.search); // 처음 들어온 주소의 route= · lang=
+var initialEventId = eventIdFromLocation(location.pathname, location.search); // 처음 들어온 행사 (/events/번호 · 예전 ?event=번호, event-url.js)
 
-// 열린 창을 주소에 기록 (?event=번호[&route=1]) → 지도 앱 · 카카오톡에 갔다 와서 페이지가 다시 열려도 복원
-function currentQuery() {
-  var id = detailEvent ? detailEvent.id : routeEvent ? routeEvent.id : null;
-  var query = id ? "?event=" + id + (routeEvent ? "&route=1" : "") : "";
+// 열린 창을 주소에 기록 (/events/번호[?route=1], 닫히면 /) → 지도 앱 · 카카오톡에 갔다 와서 페이지가 다시 열려도 복원
+function currentPath() {
+  var event = detailEvent || routeEvent;
   // ?lang= 은 저장소가 막힌 브라우저에서만 붙음 (i18n.js) → 창을 여닫아도 지우지 않고 이어 붙임
   var lang = initialParams.get("lang");
-  if (lang && I18n.LANGS.indexOf(lang) >= 0) query += (query ? "&" : "?") + "lang=" + lang;
-  return query;
+  if (!(lang && I18n.LANGS.indexOf(lang) >= 0)) lang = null;
+  // 탭 제목도 주소에 맞춤: 서버가 /events/번호 에 처음 그린 "행사 이름 - 사이트 이름" 과 같은 모양
+  document.title = eventPageTitle(event ? event.title : "", I18n.t("meta.title"));
+  return eventPath(event ? event.id : null, !!routeEvent, lang);
 }
 
 // 뒤로 가기 기록 (nav-history.js): 홈 → 지도 · 목록 · 찜, 검색 화면, 상세, 길찾기 · 공유 창이 열리면 칸을 쌓고
-// 브라우저 뒤로 가기면 맨 위 화면부터 닫음. 칸마다 그때 주소(?event=)를 같이 기록
+// 브라우저 뒤로 가기면 맨 위 화면부터 닫음. 칸마다 그때 주소(/events/번호)를 같이 기록
 var nav = createNavHistory({
   history: window.history,
   getUrl: function () {
-    return location.pathname + currentQuery() + location.hash;
+    return currentPath() + location.hash;
   },
   currentUrl: function () {
     return location.pathname + location.search + location.hash;
@@ -392,9 +394,9 @@ function showEvents(events) {
   renderHome();
   if (searchOpen) renderSearch(); // 받는 중에 검색 화면을 열었으면 행을 채움
 
-  // 공유 링크(?event=번호)로 들어오거나, 지도 앱에 갔다 와서 페이지가 다시 열리면 그 행사 상세를 복원
-  // (길찾기 창까지 열려 있었으면 &route=1 → 길찾기 창도 다시 엶)
-  var shared = Number(initialParams.get("event"));
+  // 공유 링크(/events/번호 · 예전 ?event=번호)로 들어오거나, 지도 앱에 갔다 와서 페이지가 다시 열리면 그 행사 상세를 복원
+  // (길찾기 창까지 열려 있었으면 route=1 → 길찾기 창도 다시 엶)
+  var shared = initialEventId;
   if (shared) {
     var found = markerList.find(function (item) {
       return item.event.id === shared;
@@ -1483,10 +1485,10 @@ document.getElementById("detailCopyBtn").addEventListener("click", function () {
     },
   );
 });
-// ----- 공유 창 (하단 시트): 카카오톡으로 보내기 · 링크 복사. 링크 = 이 행사로 바로 열리는 주소 (?event=번호) -----
+// ----- 공유 창 (하단 시트): 카카오톡으로 보내기 · 링크 복사. 링크 = 이 행사 페이지 (/events/번호 — 미리보기에 행사 제목 · 포스터) -----
 var KAKAO_JS_KEY = "7e3b2a42df77bc183241db2bcc6c3cbb"; // 지도 SDK 와 같은 JavaScript 키 (공개용 키)
 function eventShareUrl(event) {
-  return location.origin + location.pathname + "?event=" + event.id;
+  return eventShareLink(location.origin, event.id);
 }
 function openShareSheet(event) {
   document.getElementById("shareEvent").textContent = event.title;
@@ -1795,7 +1797,7 @@ function toggleFavorite(eventId) {
 var pendingFavoriteIds = new Set(); // 찜 요청이 아직 안 끝난 행사
 
 function goToLogin() {
-  location.href = "login.html";
+  location.href = "/login.html";
 }
 
 // 토스트 "보기" → 찜 목록 (상세창이 열려 있으면 닫고)
@@ -4027,7 +4029,7 @@ function pcShowMarker(prevId, id, pan) {
 
 // B1: 첫 진입 때 지도 중심 = 상세 칸 첫 행사 (찜한 사람은 찜 첫 행사 — 찜 목록이 늦게 오면 그때 한 번 더)
 //  - 사용자가 행사를 고르거나 지도를 만지면(끌기 · 휠 · + / −) 끝. 공유 링크(?event=)로 들어오면 그 행사가 중심이라 안 함
-var pcAutoCenter = !initialParams.get("event");
+var pcAutoCenter = !initialEventId;
 var pcFavoritesReady = false; // 로그인 확인 · 찜 목록 받기가 끝났나 (끝난 뒤 한 번 맞추면 자동 중심도 끝)
 function pcCenterFirst() {
   if (!pcAutoCenter || pcUserPicked || pcDetailId === null || !map || mobileQuery.matches) return;
@@ -4856,7 +4858,7 @@ window.addEventListener("resize", function () {
 // 모바일 첫 화면 = 홈 (11/4 결정). 공유 링크(?event=) · 지도 앱 복귀(&route=1)는 지금처럼 지도 위 상세부터
 renderHomeLoading();
 // ?event= 로 복원하면 앞 문서가 쌓은 기록 칸을 이어받음 (지도 앱에서 돌아와 다시 열린 경우), 아니면 비우고 시작
-nav.start(!!initialParams.get("event"));
-if (mobileQuery.matches && !initialParams.get("event")) showHome();
+nav.start(!!initialEventId);
+if (mobileQuery.matches && !initialEventId) showHome();
 applyLayout();
 renderPcDetail(); // PC 상세 칸: 행사를 받기 전엔 불러오는 중
