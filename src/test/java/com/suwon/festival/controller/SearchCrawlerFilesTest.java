@@ -14,7 +14,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.test.context.ActiveProfiles;
 
 // 검색엔진(네이버 서치어드바이저 · 구글 서치콘솔)에 낼 robots.txt · sitemap.xml 이 실제 서버에서 200 으로 나오는지
-//   행사별 ?event= 주소는 같은 HTML 을 돌려줘 중복 문서가 되므로 사이트맵에 넣지 않음 (행사별 페이지 작업 때 추가)
+//   sitemap.xml 은 서버가 만듦 (EventPageController) — 행사별 페이지 담기는 EventPageControllerTest
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class SearchCrawlerFilesTest {
@@ -45,7 +45,17 @@ class SearchCrawlerFilesTest {
   }
 
   @Test
-  void sitemap_xml_은_xml_로_열리고_공개_화면_세_개만_담음() throws Exception {
+  void 행사별_페이지도_실제_서버에서_보안_헤더_CSP_가_붙음() throws Exception {
+    HttpResponse<String> res = get("/events/987654321"); // 없는 행사 → 404 + 첫 화면
+
+    assertThat(res.statusCode()).isEqualTo(404);
+    assertThat(res.headers().firstValue("Content-Type")).hasValueSatisfying(t -> assertThat(t).startsWith("text/html"));
+    assertThat(res.headers().firstValue("Content-Security-Policy")).isPresent();
+    assertThat(res.body()).contains("<meta name=\"robots\" content=\"noindex\" />");
+  }
+
+  @Test
+  void sitemap_xml_은_xml_로_열리고_공개_화면_세_개를_담음() throws Exception {
     HttpResponse<String> res = get("/sitemap.xml");
 
     assertThat(res.statusCode()).isEqualTo(200);
@@ -55,6 +65,5 @@ class SearchCrawlerFilesTest {
         .contains("<loc>https://suwonbible.com/</loc>", "<loc>https://suwonbible.com/about.html</loc>",
             "<loc>https://suwonbible.com/privacy.html</loc>")
         .doesNotContain("?event=", "login.html", "mypage.html");
-    assertThat(res.body().split("<loc>", -1)).hasSize(4); // <loc> 세 개
   }
 }

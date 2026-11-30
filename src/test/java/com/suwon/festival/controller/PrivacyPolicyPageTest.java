@@ -98,7 +98,7 @@ class PrivacyPolicyPageTest {
   void 메인_로그인_마이페이지에_링크가_있음() throws Exception {
     for (String page : new String[] { "/index.html", "/login.html", "/mypage.html" }) {
       String html = mockMvc.perform(get(page)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-      assertThat(html).as(page).contains("href=\"privacy.html\"");
+      assertThat(html).as(page).containsAnyOf("href=\"privacy.html\"", "href=\"/privacy.html\""); // 첫 화면은 절대 주소
     }
   }
 
