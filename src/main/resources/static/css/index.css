@@ -4934,3 +4934,41 @@ body {
     animation: none !important;
   }
 }
+
+/* 행사별 페이지(/events/번호)의 <noscript> 본문 (개선 28번 — EventPageRenderer): JS 가 꺼진 브라우저 · 검색 로봇만 봄
+   JS 가 켜진 화면에는 나오지 않음. 지도 화면 위에 덮여 읽히도록 바탕을 깔고 글 폭을 좁힘 */
+.ssr-event {
+  position: relative;
+  z-index: 10;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.ssr-event h1 {
+  margin: 8px 0 16px;
+  font-size: 22px;
+}
+.ssr-event img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+}
+.ssr-event dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+}
+.ssr-event dt {
+  font-weight: 600;
+}
+.ssr-event dd {
+  margin: 0;
+}
+.ssr-event a {
+  color: var(--accent);
+}

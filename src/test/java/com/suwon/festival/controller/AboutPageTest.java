@@ -54,7 +54,9 @@ class AboutPageTest {
   void 모든_화면에_새_이름과_안내_링크가_있고_옛_이름이_없음() throws Exception {
     for (String page : PAGES) {
       String html = mockMvc.perform(get(page)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-      assertThat(html).as(page).contains("수원바이블", "href=\"about.html\"").doesNotContain("수원 문화 프로그램 지도");
+      // 첫 화면은 /events/번호 아래에서도 열려서 절대 주소(/about.html), 나머지 페이지는 상대 주소
+      assertThat(html).as(page).contains("수원바이블").containsAnyOf("href=\"about.html\"", "href=\"/about.html\"")
+          .doesNotContain("수원 문화 프로그램 지도");
     }
   }
 }
