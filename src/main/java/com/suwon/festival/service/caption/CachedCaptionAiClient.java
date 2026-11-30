@@ -53,7 +53,14 @@ public class CachedCaptionAiClient implements CaptionAiClient {
     if (saved.isPresent()) return toEvent(saved.get());
 
     if (!reserveCall()) throw new LimitReachedException(dailyLimit);
-    Optional<ParsedEvent> result = ai.parse(blockText); // 실패는 예외로 올라감 → 보관 안 함
+    Optional<ParsedEvent> result;
+    try {
+      result = ai.parse(blockText); // 실패는 예외로 올라감 → 보관 안 함
+    } catch (RuntimeException e) {
+      // 원인(예: "Gemini HTTP 429")을 남김 — 블록 이유 칸엔 클래스 이름만 남아서. 메시지에 키 · 원문은 없음
+      log.warn("캡션 AI 호출 실패: {}", e.getMessage());
+      throw e;
+    }
 
     Outcome outcome = result.isEmpty() ? Outcome.UNREADABLE
         : Boolean.FALSE.equals(result.get().isEvent()) ? Outcome.NOT_EVENT

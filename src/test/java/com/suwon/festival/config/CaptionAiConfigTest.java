@@ -19,7 +19,7 @@ class CaptionAiConfigTest {
 
   @Test
   void 키가_없거나_공백이면_연결_안_함() {
-    runner.run(ctx -> assertThat(ctx).doesNotHaveBean(CaptionAiClient.class));
+    // 키를 직접 비워 둠 — PC 에 GEMINI_API_KEY 환경변수가 있으면 "값 없음"이 성립하지 않음 (11/30 PC A 에서 확인)
     runner.withPropertyValues("gemini.api-key=").run(ctx -> assertThat(ctx).doesNotHaveBean(CaptionAiClient.class));
     runner.withPropertyValues("gemini.api-key=   ").run(ctx -> assertThat(ctx).doesNotHaveBean(CaptionAiClient.class));
   }
