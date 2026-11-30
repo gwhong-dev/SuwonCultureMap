@@ -27,7 +27,7 @@ public class EventPageService {
   private final InstagramSwitch instagramSwitch;
   private final EventPageRenderer renderer;
 
-  // 결과: 그 행사 페이지(200) · 대표 행사로 보냄(301, 합쳐져 숨은 행) · 없음(404, 첫 화면 + noindex)
+  // 결과: 그 행사 페이지(200) · 대표 행사로 보냄(302, 합쳐져 숨은 행) · 없음(404, 첫 화면 + noindex)
   public sealed interface Result permits Page, Moved, Missing {
   }
 

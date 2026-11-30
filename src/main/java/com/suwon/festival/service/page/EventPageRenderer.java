@@ -115,7 +115,9 @@ public class EventPageRenderer {
     String info = oneLine(event.getInfo());
     if (info != null) text = text.isEmpty() ? info : text + ". " + info;
     if (text.isEmpty()) text = "수원의 공연 · 전시 · 축제를 지도에서 한눈에";
-    return text.length() <= DESCRIPTION_MAX ? text : text.substring(0, DESCRIPTION_MAX - 1).stripTrailing() + "…";
+    // 글자(코드 포인트) 단위로 자름 → 이모지(UTF-16 두 칸)가 반쪽으로 남아 ? 로 깨지지 않음 (#276 검증)
+    if (text.codePointCount(0, text.length()) <= DESCRIPTION_MAX) return text;
+    return text.substring(0, text.offsetByCodePoints(0, DESCRIPTION_MAX - 1)).stripTrailing() + "…";
   }
 
   static String period(LocalDate start, LocalDate end) {

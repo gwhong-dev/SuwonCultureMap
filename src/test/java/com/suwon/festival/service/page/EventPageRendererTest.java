@@ -40,6 +40,7 @@ class EventPageRendererTest {
     assertThat(html)
         .contains("<meta name=\"description\" content=\"2026.12.01 ~ 2026.12.31 · 수원시립미술관 · 전시. 첫 줄 소개 둘째 줄 &lt;b&gt;굵게&lt;/b&gt;\" />")
         .contains("<meta property=\"og:title\" content=\"정조 특별전\" />")
+        .contains("<meta property=\"og:description\" content=\"2026.12.01 ~ 2026.12.31 · 수원시립미술관 · 전시. 첫 줄 소개")
         .contains("<meta property=\"og:url\" content=\"https://suwonbible.com/events/42\" />")
         .contains("<meta property=\"og:image\" content=\"https://www.swcf.or.kr/poster.jpg\" />")
         .contains("<link rel=\"canonical\" href=\"https://suwonbible.com/events/42\" />");
@@ -110,6 +111,11 @@ class EventPageRendererTest {
     Event e = event(10, "긴 소개", null, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 3));
     ReflectionTestUtils.setField(e, "info", "가".repeat(400));
     assertThat(EventPageRenderer.description(e)).hasSize(150).endsWith("…");
+    // 자르는 자리에 이모지(UTF-16 두 칸)가 걸려도 반쪽 글자가 남지 않음
+    ReflectionTestUtils.setField(e, "info", "🎉".repeat(400));
+    String cut = EventPageRenderer.description(e);
+    assertThat(cut.codePointCount(0, cut.length())).isEqualTo(150);
+    assertThat(cut.codePoints().noneMatch(cp -> cp >= 0xD800 && cp <= 0xDFFF)).isTrue();
 
     assertThat(EventPageRenderer.period(null, LocalDate.of(2026, 1, 2))).isEqualTo("~ 2026.01.02");
     assertThat(EventPageRenderer.period(LocalDate.of(2026, 1, 2), null)).isEqualTo("2026.01.02 ~");

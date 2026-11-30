@@ -17,6 +17,7 @@ import com.suwon.festival.service.page.EventPageService;
 import lombok.RequiredArgsConstructor;
 
 // 행사별 페이지 /events/{id} + 서버가 만드는 sitemap.xml (개선 28번)
+//  - 있음 200 · 합쳐져 숨은 행 302(대표 행사로) · 없음 404 + noindex
 //  - 화면은 첫 화면과 같음. JS(event-url.js)가 주소의 번호로 그 행사 상세를 엶
 //  - 예전 공유 링크 /?event=번호 도 그대로 열림 (첫 화면 HTML 의 canonical 은 / )
 @Controller
@@ -32,8 +33,11 @@ public class EventPageController {
   @GetMapping("/events/{id:\\d{1,18}}")
   public ResponseEntity<String> eventPage(@PathVariable long id) {
     EventPageService.Result result = eventPageService.find(id);
+    // 302 + no-cache: 합치기는 동기화 때마다 다시 계산되어 대표가 바뀌거나 풀릴 수 있음
+    //  → 301 은 브라우저가 무기한 저장해 A→B 를 기억한 채 서버가 B→A 로 바꾸면 무한 반복 (#276 검증)
     if (result instanceof EventPageService.Moved moved) {
-      return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).location(URI.create("/events/" + moved.targetId())).build();
+      return ResponseEntity.status(HttpStatus.FOUND).cacheControl(CacheControl.noCache())
+          .location(URI.create("/events/" + moved.targetId())).build();
     }
     if (result instanceof EventPageService.Page page) return html(HttpStatus.OK, page.html());
     return html(HttpStatus.NOT_FOUND, ((EventPageService.Missing) result).html());

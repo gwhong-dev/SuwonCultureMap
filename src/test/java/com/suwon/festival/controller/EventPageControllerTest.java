@@ -68,15 +68,17 @@ class EventPageControllerTest {
   }
 
   @Test
-  void 합쳐져_숨은_행사는_대표_행사_주소로_301() throws Exception {
+  void 합쳐져_숨은_행사는_대표_행사_주소로_302_저장_안_함() throws Exception {
     Event rep = save(928002L, "대표 행사", today, today);
     Event hidden = save(928003L, "숨은 행사", today, today);
     hidden.mergeInto(rep.getId());
     eventRepository.flush();
 
     mockMvc.perform(get("/events/" + hidden.getId()))
-        .andExpect(status().isMovedPermanently())
-        .andExpect(header().string("Location", "/events/" + rep.getId()));
+        .andExpect(status().isFound())
+        .andExpect(header().string("Location", "/events/" + rep.getId()))
+        // 합치기는 동기화마다 바뀔 수 있어 브라우저가 이 이동을 기억하면 안 됨
+        .andExpect(header().string("Cache-Control", containsString("no-cache")));
   }
 
   @Test
@@ -85,6 +87,21 @@ class EventPageControllerTest {
         .andExpect(status().isNotFound())
         .andExpect(content().string(containsString("<meta name=\"robots\" content=\"noindex\" />")))
         .andExpect(content().string(containsString("<script src=\"/js/index.js\"></script>")));
+  }
+
+  @Test
+  void 인스타_스위치가_꺼지면_인스타_행사_페이지도_404() throws Exception {
+    // test 프로필은 instagram.sync.enabled=false → 인스타 행사는 목록 · 페이지 모두 숨김
+    Event insta = eventRepository.save(Event.builder()
+        .idx(928021L).title("인스타 행사").category("공연")
+        .latitude(37.28).longitude(127.01).pubDate(LocalDateTime.of(2026, 10, 1, 0, 0))
+        .startDate(today).endDate(today)
+        .source(Event.SOURCE_INSTAGRAM).sourceKey("928021")
+        .build());
+
+    mockMvc.perform(get("/events/" + insta.getId()))
+        .andExpect(status().isNotFound())
+        .andExpect(content().string(not(containsString("인스타 행사"))));
   }
 
   @Test

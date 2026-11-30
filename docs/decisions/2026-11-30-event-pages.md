@@ -23,11 +23,11 @@
 
 - `EventPageController` `GET /events/{id}` (숫자만) → `EventPageService.find`
   - 있음 → 200, `EventPageRenderer.render` (static/index.html 을 읽어 head 줄을 정규식으로 바꿈)
-  - 합쳐져 숨은 행 → 301 대표 행사 `/events/{대표}` (옛 공유 링크도 이어지게)
+  - 합쳐져 숨은 행 → 302 + no-cache 로 대표 행사 `/events/{대표}` (옛 공유 링크도 이어지게). 301 은 브라우저가 무기한 저장하는데 합치기는 동기화마다 다시 계산되어 대표가 뒤바뀌면 무한 리디렉션이 됨 (#276 검증)
   - 없음 · 인스타 스위치 꺼짐 → 404 + 첫 화면 + `noindex` (지워진 인스타 행사 링크도 앱은 열림)
 - `<title>` 의 `data-i18n` 을 뺌 → i18n.js 가 행사 제목을 사이트 이름으로 덮지 않음. 이후 상세를 여닫으면 JS 가 탭 제목을 같은 모양으로 맞춤
 - 미리보기 그림: 재단 포스터(절대 주소) · 인스타 사진(`/media/insta/..` → 운영 주소 붙임) · 없으면 기본 공유 그림. 포스터면 `og:image:width/height`(1200x630) 줄을 뺌
-- JSON-LD `schema.org/Event`: 시작일이 없으면 넣지 않음(검색엔진이 행사로 받지 않음). `< > &` 를 `<` 등으로 바꿔 제목에 `</script>` 가 있어도 끊기지 않음. CSP 는 데이터 블록(`application/ld+json`)을 실행하지 않으므로 그대로
+- JSON-LD `schema.org/Event`: 시작일이 없으면 넣지 않음(검색엔진이 행사로 받지 않음). `< > &` 를 JSON 유니코드 표기(`\u003c` · `\u003e` · `\u0026`)로 바꿔 제목에 `</script>` 가 있어도 끊기지 않음. CSP 는 데이터 블록(`application/ld+json`)을 실행하지 않으므로 그대로
 - `sitemap.xml` 은 서버가 만듦(정적 파일 삭제): 공개 화면 3개 + 화면에 보이는 행사 중 끝나지 않은 것(진행 중 + 예정). 지난 행사 · 날짜 모름 · 합쳐진 행은 뺌
 - `index.html`: `<link rel="canonical" href="https://suwonbible.com/">` (예전 `/?event=` 주소는 첫 화면으로 모임), 상대 링크 5곳을 절대 주소로 (`/events/5` 에서 `login.html` 이 `/events/login.html` 로 깨지는 것 막음)
 - `event-url.js`: 처음 주소에서 행사 번호(`/events/번호` · 예전 `?event=번호`), 주소 기록(`/events/번호[?route=1]`), 공유 링크 `/events/번호`
@@ -35,6 +35,6 @@
 
 ## 남은 것
 
-- PC 상세 칸은 지금도 주소에 기록하지 않음 → 개선 20번(PC 공유 단추 + PC 상세 주소 기록)에서
+- PC 상세 칸은 지금도 주소에 기록하지 않음 → `/events/5` 로 들어와 다른 행사를 골라도 주소 · 탭 제목이 처음 행사로 남음. 개선 20번(PC 공유 단추 + PC 상세 주소 기록)에서
 - 서치콘솔 · 서치어드바이저 사이트맵 제출은 사용자 (개선 4번)
 - 구글 행사 리치 결과는 한국 미지원 → 효과는 네이버 · og 미리보기 위주

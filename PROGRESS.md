@@ -27,7 +27,7 @@
 - ✅ g) 테마 정리(11/12, M — 확정 시안 상단 바 B 종이색): ① PC 색 토큰화 + 종이색 상단 바 + `data-theme` 구조(#222) · ② `theme.js` · PC ☾/☀ · ☰ 화면 모드 3칸(📱 · ☀ · ☾ 그림) · `theme.css` 공용 토큰 · 나머지 페이지 다크(#223) → 운영 배포 · 헬스 UP. 모바일 홈 상단 ☾/☀(#224, 사용자 요청)
 - 🗂️ 데이터 출처 확장(11/13, [결정 기록](docs/decisions/2026-11-13-swdb-crawling.md), 시안 [명소 · 수원문화DB](https://claude.ai/artifact/YTC4Cy8BgSKZo1LyL2QS9J)): 수원문화DB 행사 크롤링(#255, L, 운영 스위치 `SWDB_SYNC_ENABLED=true` ✅ — 11/24 서버 `.env` 확인 · 운영 행사 중 수원문화DB 2건) · 🗺️ **명소(랜드마크)** ① 재단 59_C · 63_C 저장 · 동기화(분기 세션, L) → ② 명소 페이지 · 메인 지도 체크박스(시안 있음: 비공개 '관람 불가' 강조 · 명소 찜 가능 · 지도 카드 줄엔 안 섞고 마커 누르면 상세 창) → ③ 상설 3건 → ④ 수원 이야기(재단 회신 뒤). 수원문화DB 문화공간 104곳 · 경기도서관은 명소 테이블에 나중에
 - ✅ 검색엔진 등록 준비(11/27, M, #275): `static/robots.txt`(`/api/` · `/login.html` · `/mypage.html` 막음 · 첫 화면 행사 목록 `/api/events` 만 열어 둠 + 사이트맵 주소) → 운영 200. 사이트맵은 11/30 서버가 만드는 것으로 바뀜(아래 28번). 다음은 사용자: 네이버 서치어드바이저 · 구글 서치콘솔에 사이트맵 제출
-- 🔎 개선 28번 행사별 페이지 `/events/{id}`(11/30, M, 이 PR — [결정](docs/decisions/2026-11-30-event-pages.md)): 화면은 첫 화면 그대로(사용자 결정 A + B 장점 섞기, 시안 생략) + 서버가 head(title · description · og · canonical · JSON-LD)와 `<noscript>` 본문 글자를 그 행사로 채움. 공유 링크 · 주소 기록 = `/events/번호`(예전 `?event=` 도 열림), 합쳐진 행 301 · 없는 행사 404 + noindex. `sitemap.xml` 은 서버가 만듦(공개 화면 3 + 끝나지 않은 행사). PC 상세 주소 기록은 20번
+- 🔎 개선 28번 행사별 페이지 `/events/{id}`(11/30, M, #276 — [결정](docs/decisions/2026-11-30-event-pages.md)): 화면은 첫 화면 그대로(사용자 결정 A + B 장점 섞기, 시안 생략) + 서버가 head(title · description · og · canonical · JSON-LD)와 `<noscript>` 본문 글자를 그 행사로 채움. 공유 링크 · 주소 기록 = `/events/번호`(예전 `?event=` 도 열림), 합쳐진 행 302 · 없는 행사 404 + noindex. `sitemap.xml` 은 서버가 만듦(공개 화면 3 + 끝나지 않은 행사). PC 상세 주소 기록은 20번
 - 보류(사용자 결정): 필터 상세(무료 · 지난 행사 · 필터 시트) · 인스타 사진 없을 때 처리 · 무료 표시 안 함
 
 **확인 남음**
@@ -48,6 +48,7 @@
 - PC에서 `Connection refused` 가 나면 MySQL 서비스가 꺼진 것 → `services.msc` 에서 MySQL80 시작 (관리자 권한)
 
 ## 🧰 나중에 할 일 (발견 사항)
+- [ ] (11/30 #276 검증 ⚠️) PC 는 상세 칸이 주소 · 탭 제목에 기록되지 않음 → `/events/5` 로 들어와 다른 행사를 고르면 주소 `/events/5` · 탭 제목 "행사5 - …" 가 그대로 남음(예전엔 제목이 사이트 이름이라 이번에 생긴 불일치). 개선 20번(PC 공유 단추 + PC 상세 주소 기록) 때 같이. 끝에 `/` 붙은 `/events/42/` 는 서버 404(JS 는 받음) — 만드는 곳이 없어 보류
 - [ ] (11/27 #275 CI) 비밀값 검사(gitleaks) 잡이 `fetch-depth: 0` + `gitleaks git .` 로 **모든 브랜치 기록**을 훑음 → #274 브랜치 첫 커밋의 오탐(`.env.example` 빈 `GEMINI_API_KEY=` 다음 줄을 값으로 오인, 예외 지문은 #274 에만 있음)이 #275 처럼 상관없는 PR 까지 막음(이번엔 #275 에 같은 지문을 먼저 넣어 풂). 검사 범위를 PR 머지 기록(HEAD)으로 좁히기 — `.github/` 라 L 등급, 따로 PR
 - [ ] (11/13 Playwright 화면 시험 도입) CI 에 화면 시험 연결 — `.github/workflows/ci.yml` 에 `npm ci` · `npx playwright install --with-deps chromium` · `npm run test:e2e` 단계 추가 (L 등급이라 따로 PR, 실행 방법 [docs/e2e-test.md](docs/e2e-test.md))
 - [ ] (11/13 #267 검증 ⚠️) `.dockerignore` 에 `node_modules/` · `test-results/` · `playwright-report/` 추가 — 로컬 `docker compose up --build` 때 빌드 컨텍스트가 약 13MB 늘어남(CI 는 node_modules 없어 영향 없음). Docker 설정이라 L 쪽으로 보고 #267 에선 안 고침
