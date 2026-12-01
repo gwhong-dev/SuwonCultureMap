@@ -956,7 +956,7 @@ function renderSidebar(items) {
     div.innerHTML =
       '<span class="row-pick" aria-hidden="true">‹</span>' + // PC: 고른 줄 왼쪽 벽돌색 ‹ (11/13 Q4)
       (imgSrc
-        ? '<img class="event-thumb" src="' + escapeHtml(imgSrc) + '" loading="lazy">'
+        ? '<img class="event-thumb" src="' + escapeHtml(imgSrc) + '" alt="" loading="lazy">' // 옆에 제목이 있어 꾸밈 그림 → 읽기 프로그램은 건너뜀 (개선 5번)
         : defaultPosterHtml(item.event, "event-thumb")) +
       (isFavorited ? '<span class="favorite-badge">★</span>' : "") + // 찜한 행사만 별 표시
       favButtonHtml(isFavorited) + // 모바일: 사진 위 ♥ 버튼
