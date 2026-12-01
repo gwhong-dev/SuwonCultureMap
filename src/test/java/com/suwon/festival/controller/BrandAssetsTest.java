@@ -123,9 +123,14 @@ class BrandAssetsTest {
       String purpose = i.path("purpose").asText();
       assertThat(purpose).as(i.path("src").asText()).isIn("any", "maskable");
       byPurpose.computeIfAbsent(purpose, k -> new java.util.ArrayList<>()).add(i.path("sizes").asText());
-      assertThat(mockMvc.perform(get(i.path("src").asText())).andReturn().getResponse().getStatus())
-          .as(i.path("src").asText()).isEqualTo(200);
+      MockHttpServletResponse res = mockMvc.perform(get(i.path("src").asText())).andReturn().getResponse();
+      assertThat(res.getStatus()).as(i.path("src").asText()).isEqualTo(200);
+      // 실제 그림 크기가 sizes 와 같아야 함 (#278 검증 지적)
+      java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(res.getContentAsByteArray()));
+      assertThat(img.getWidth() + "x" + img.getHeight()).as(i.path("src").asText()).isEqualTo(i.path("sizes").asText());
     }
+    // any 와 maskable 은 서로 다른 그림 (같은 파일을 두 번 적으면 겸용과 다를 바 없음)
+    assertThat(icons.findValuesAsText("src")).doesNotHaveDuplicates();
     assertThat(byPurpose.get("any")).containsExactlyInAnyOrder("192x192", "512x512");
     assertThat(byPurpose.get("maskable")).containsExactlyInAnyOrder("192x192", "512x512");
   }
