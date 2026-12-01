@@ -233,7 +233,8 @@
            모바일은 위치 글이 카드 아래 "밀어서 다음 행사 · 1 / 32" (CSS order). 띠 = 같은 장소 행사가 2개 이상일 때만 -->
       <div id="previewArea">
         <span id="previewLabel"></span>
-        <div id="previewPlaceBand" class="place-band" hidden></div>
+        <!-- 띠 = 버튼: 누르면 이 장소 행사 목록 시트 (12/02 확정 시안 2-A). 글 · 보조기기 이름은 index.js updatePreviewLabel -->
+        <button type="button" id="previewPlaceBand" class="place-band" aria-haspopup="dialog" aria-expanded="false" aria-controls="placeSheet" hidden></button>
         <div id="previewStripWrap">
           <div id="previewStrip"></div>
           <!-- 마우스 PC 전용 좌우 화살표 (strip-nav.js), 터치 화면에서는 숨김 -->
@@ -343,6 +344,27 @@
         <span data-i18n="tab.my">마이</span>
       </a>
     </nav>
+
+    <!-- 모바일 전용: 이 장소 행사 목록 (하단 시트, 12/02 확정 시안 2-A — docs/design/2026-12-02-map-place-list.md)
+         길찾기 창과 같은 틀(.route-sheet). 토스트(#toast)보다 앞에 둠 → CSS 형제 선택자로 토스트를 시트 위로 -->
+    <div id="placeSheet" hidden>
+      <section class="route-sheet place-sheet" role="dialog" aria-modal="true" aria-labelledby="placeSheetTitle" aria-describedby="placeSheetCount">
+        <!-- 손잡이 · 머리를 아래로 끌면 닫힘 (목록 칸은 스크롤이라 끌기에서 뺌) -->
+        <div id="placeSheetGrip" class="place-sheet-grip">
+          <span class="sheet-handle" aria-hidden="true"></span>
+          <div class="route-head place-sheet-head">
+            <div class="place-sheet-titles">
+              <h2 id="placeSheetTitle"></h2>
+              <p id="placeSheetCount" class="place-sheet-count"></p>
+            </div>
+            <button id="placeSheetClose" type="button" class="icon-btn" aria-label="닫기" data-i18n-attr="aria-label:common.close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <ul id="placeSheetList" class="place-list"></ul>
+      </section>
+    </div>
 
     <!-- ===== 모바일 전용: 길찾기 창 (하단 시트) + 토스트 ===== -->
     <div id="routeSheet" hidden>

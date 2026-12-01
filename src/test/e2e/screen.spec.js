@@ -18,7 +18,7 @@ test.describe("PC", () => {
     await expect(button).toHaveAttribute("aria-expanded", "true");
     await expect(links).toBeVisible();
     // 첫 보이는 줄로 초점 (로그인 전 로그아웃 · PC 에 없는 언어 줄은 건너뜀)
-    await expect(page.locator("#menuLinks a[href='about.html']")).toBeFocused();
+    await expect(page.locator("#menuLinks a[href$='about.html']")).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(button).toHaveAttribute("aria-expanded", "false");

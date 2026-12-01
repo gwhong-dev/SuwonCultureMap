@@ -21,6 +21,24 @@ function firstFocusable(container) {
   return null;
 }
 
+// Tab 가두기 (12/02 장소 목록 시트 검증): aria-modal 창에서 Tab 이 덮개 뒤 카드 줄 · 탭 막대로 나가지 않게
+//  - 마지막에서 Tab → 첫 요소, 첫 요소에서 Shift+Tab → 마지막, 창 밖에 있으면 창 안으로
+//  - 그 밖(창 안 이동)은 null = 브라우저 기본
+function tabTrapTarget(container, active, shift) {
+  var all = container.querySelectorAll(FOCUSABLE);
+  var list = [];
+  for (var i = 0; i < all.length; i++) {
+    if (isShown(all[i])) list.push(all[i]);
+  }
+  if (!list.length) return null;
+  var first = list[0];
+  var last = list[list.length - 1];
+  if (!active || !container.contains(active)) return shift ? last : first;
+  if (shift && active === first) return last;
+  if (!shift && active === last) return first;
+  return null;
+}
+
 function createDialogFocus(options) {
   var doc = options.document;
   var returnTo = {}; // 창 이름 → 열기 전 포커스 자리
@@ -58,5 +76,5 @@ function createDialogFocus(options) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { firstFocusable: firstFocusable, createDialogFocus: createDialogFocus };
+  module.exports = { firstFocusable: firstFocusable, tabTrapTarget: tabTrapTarget, createDialogFocus: createDialogFocus };
 }

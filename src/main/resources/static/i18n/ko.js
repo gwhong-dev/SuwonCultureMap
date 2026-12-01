@@ -161,6 +161,10 @@
   "strip.hint": "Enter 상세 · Space 찜 · ← → 넘기기",
   "card.detail": "상세 보기",
   "card.placeBand": "이 장소 행사 {n}",
+  "card.placeList": "목록",
+  "placeList.count": "이 장소 행사 {n}개 · 날짜순",
+  "placeList.viewing": "보는 중",
+  "placeList.open": "{n}개 목록 열기",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "찜",

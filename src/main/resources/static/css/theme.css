@@ -25,6 +25,7 @@
   --gray: #6b6660; /* 종료 배지 글자 */
   --shadow-float: 0 6px 18px rgba(0, 0, 0, 0.12); /* 지도 위에 떠 있는 카드에만 */
   --dim: rgba(20, 19, 18, 0.5); /* 하단 시트 뒤 덮개 */
+  --dim-soft: rgba(0, 0, 0, 0.25); /* 옅은 덮개: 이 장소 행사 목록 시트 — 뒤 지도 마커가 보이게 (12/02 시안 2-A) */
   --bar: #f6f1e7; /* PC 상단 바 (종이색) */
   --bar-line: #e3dac8; /* PC 상단 바 아래 선 */
   --brand-sub: #b4472a; /* 로고 아치 · 부제 (벽돌) */
@@ -71,6 +72,7 @@
     --gray: #a9a39b;
     --shadow-float: 0 6px 18px rgba(0, 0, 0, 0.5);
     --dim: rgba(0, 0, 0, 0.62);
+    --dim-soft: rgba(0, 0, 0, 0.45); /* 어두운 지도 위라 조금 더 진하게 */
     --bar: #1e1c1a;
     --bar-line: #35322e;
     --brand-sub: #e07a57;
@@ -115,6 +117,7 @@
   --gray: #a9a39b;
   --shadow-float: 0 6px 18px rgba(0, 0, 0, 0.5);
   --dim: rgba(0, 0, 0, 0.62);
+  --dim-soft: rgba(0, 0, 0, 0.45);
   --bar: #1e1c1a;
   --bar-line: #35322e;
   --brand-sub: #e07a57;

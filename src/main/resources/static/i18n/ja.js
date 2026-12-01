@@ -158,6 +158,10 @@
   "strip.hint": "Enter 詳細・Space お気に入り・← → 切り替え",
   "card.detail": "詳細を見る",
   "card.placeBand": "この会場のイベント {n}",
+  "card.placeList": "一覧",
+  "placeList.count": "この会場のイベント {n}件 · 日付順",
+  "placeList.viewing": "表示中",
+  "placeList.open": "{n}件の一覧を開く",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "お気に入り",

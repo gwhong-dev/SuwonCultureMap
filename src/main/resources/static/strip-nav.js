@@ -106,6 +106,62 @@ function stripKeyStep(k) {
   return 0;
 }
 
+// ===== 이 장소 행사 목록 (하단 시트, 12/02 확정 시안 2-A — docs/design/2026-12-02-map-place-list.md) =====
+// 띠 "이 장소 행사 1 / 5" 를 누르면 그 장소 행사 전부가 날짜순으로 올라옴 (행 = 그 행사 카드로 이동)
+
+// 같은 장소 행사(이미 시작일 순, index.js groupByDate)에서 지금 보는 행사의 자리. 없으면 -1
+function placeListIndex(ids, currentId) {
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i] === currentId) return i;
+  }
+  return -1;
+}
+
+// 띠(버튼)의 보조기기 이름 = 보이는 글 "이 장소 행사 1 / 5 · 장소" + ", 5개 목록 열기"
+//  - 보이는 글로 시작해야 음성 제어로 화면 글 그대로 말해 누를 수 있음 (WCAG 2.5.3 Label in Name, 12/02 검증)
+//  - 뒤에 "5개 목록 열기" 를 붙여 무엇이 열리는지 알림
+function placeBandAria(groupIndex, groupSize, place) {
+  var name = stripI18n.t("card.placeBand", { n: placeBandCount(groupIndex, groupSize) });
+  if (place) name += " · " + place;
+  return name + ", " + stripI18n.t("placeList.open", { n: groupSize });
+}
+
+// 시트 머리 아래 줄 "이 장소 행사 5개 · 날짜순"
+function placeListCountText(count) {
+  return stripI18n.t("placeList.count", { n: count });
+}
+
+// 행 오른쪽 배지 하나: 보는 중 > 진행 예정(D-n) > 진행 중 · 종료(상태). 날짜 모르는 행사면 빈 글 = 배지 없음
+//  - 카드는 상태 + D-day 두 개지만 행은 좁아서 하나만 (진행 예정은 언제 시작인지가, 진행 중은 지금 볼 수 있다는 게 중요)
+function placeListBadge(status, current) {
+  if (current) return "viewing";
+  if (status === "upcoming") return "dday";
+  if (status === "open" || status === "ended") return "status";
+  return "";
+}
+
+// 행을 눌렀을 때: 이미 보는 행사면 닫기만, 아니면 그 카드로 이동
+function placeListPick(rowId, currentId) {
+  return rowId === currentId ? "close" : "move";
+}
+
+// 손잡이 · 머리를 아래로 끌다 놓았을 때 닫나. dy = 아래로 끈 거리(px), ms = 끈 시간
+//  - 80px 넘게 끌었거나, 짧아도 빠르게 튕겼으면(0.5px/ms 이상, 20px 이상 — 손떨림은 빼고) 닫음
+var SHEET_CLOSE_PX = 80;
+var SHEET_FLICK_SPEED = 0.5;
+function sheetDragClose(dy, ms) {
+  if (dy >= SHEET_CLOSE_PX) return true;
+  return dy >= 20 && ms > 0 && dy / ms >= SHEET_FLICK_SPEED;
+}
+
+// 시트가 열릴 때 지도를 얼마나 올릴지(px, map.panBy 의 y). 0 = 그대로
+//  - 마커가 시트 윗변 margin 안쪽까지 보이면 그대로. 가리면 시트 위 보이는 칸 가운데로 (12/02 검증: 작은 화면에서 핀이 시트 뒤로 숨음)
+//  - 모든 값은 지도 상자 기준 y(px): markerY = 마커, sheetTop = 시트 윗변
+function placeSheetPanY(markerY, sheetTop, margin) {
+  if (!(sheetTop > 0) || markerY < sheetTop - margin) return 0;
+  return Math.round(markerY - sheetTop / 2);
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     WHEEL_GAP_MS: WHEEL_GAP_MS,
@@ -121,5 +177,14 @@ if (typeof module !== "undefined") {
     detailPagerLabel: detailPagerLabel,
     SWIPE_MIN_PX: SWIPE_MIN_PX,
     swipeStep: swipeStep,
+    placeListIndex: placeListIndex,
+    placeBandAria: placeBandAria,
+    placeListCountText: placeListCountText,
+    placeListBadge: placeListBadge,
+    placeListPick: placeListPick,
+    SHEET_CLOSE_PX: SHEET_CLOSE_PX,
+    SHEET_FLICK_SPEED: SHEET_FLICK_SPEED,
+    sheetDragClose: sheetDragClose,
+    placeSheetPanY: placeSheetPanY,
   };
 }
