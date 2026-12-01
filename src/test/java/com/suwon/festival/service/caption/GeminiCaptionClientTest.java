@@ -152,12 +152,15 @@ class GeminiCaptionClientTest {
       assertThatThrownBy(() -> client.parse("가을 음악회"))
           .isInstanceOf(GeminiCaptionClient.GeminiException.class)
           .hasMessageContaining(String.valueOf(status.value()))
-          .hasMessageNotContaining(KEY);
+          .hasMessageNotContaining(KEY)
+          .extracting(e -> ((GeminiCaptionClient.GeminiException) e).httpStatus())
+          .isEqualTo(status.value()); // 429 를 앞단(CachedCaptionAiClient)이 알아보고 잠시 멈춤
     }
 
     server.reset();
     server.expect(requestTo(GeminiCaptionClient.URL)).andRespond(withException(new IOException("timeout")));
-    assertThatThrownBy(() -> client.parse("가을 음악회")).isInstanceOf(GeminiCaptionClient.GeminiException.class);
+    assertThatThrownBy(() -> client.parse("가을 음악회")).isInstanceOf(GeminiCaptionClient.GeminiException.class)
+        .extracting(e -> ((GeminiCaptionClient.GeminiException) e).httpStatus()).isEqualTo(0);
 
     server.reset();
     server.expect(requestTo(GeminiCaptionClient.URL))
