@@ -273,6 +273,8 @@
   "share.title": "공유",
   "share.kakao": "카카오톡으로 보내기",
   "share.copyLink": "링크 복사",
+  "share.native": "다른 앱으로 공유",
+  "share.nativeFailed": "공유하지 못했어요. 링크 복사를 이용해 주세요",
   "share.viewOnMap": "지도에서 보기",
   "share.sdkFailed": "카카오톡 공유를 불러오지 못했어요. 링크 복사를 이용해 주세요",
   "share.failed": "카카오톡 공유에 실패했어요. 링크 복사를 이용해 주세요",

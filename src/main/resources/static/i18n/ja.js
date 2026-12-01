@@ -270,6 +270,8 @@
   "share.title": "共有",
   "share.kakao": "カカオトークで送る",
   "share.copyLink": "リンクをコピー",
+  "share.native": "他のアプリで共有",
+  "share.nativeFailed": "共有できませんでした。リンクのコピーをご利用ください",
   "share.viewOnMap": "地図で見る",
   "share.sdkFailed": "カカオトーク共有を読み込めませんでした。リンクのコピーをご利用ください",
   "share.failed": "カカオトーク共有に失敗しました。リンクのコピーをご利用ください",

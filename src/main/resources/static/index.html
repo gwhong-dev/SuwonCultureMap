@@ -427,7 +427,7 @@
       </a>
       <button id="routePopCopy" type="button" class="route-pop-copy" data-i18n="route.copy">주소 복사</button>
     </section>
-    <!-- 모바일 전용: 공유 창 (카카오톡으로 보내기 · 링크 복사) -->
+    <!-- 모바일 전용: 공유 창 (카카오톡으로 보내기 · 링크 복사 · 다른 앱으로 공유) -->
     <div id="shareSheet" hidden>
       <section class="route-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
         <span class="sheet-handle" aria-hidden="true"></span>
@@ -451,6 +451,14 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
             </span>
             <span class="route-link-text" data-i18n="share.copyLink">링크 복사</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <!-- 기기 공유 창(메시지 · 인스타그램 · 메모 등)이 있는 브라우저 · 앱에서만 보임 -->
+          <button id="shareNativeBtn" type="button" class="route-link" hidden>
+            <span class="route-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" /></svg>
+            </span>
+            <span class="route-link-text" data-i18n="share.native">다른 앱으로 공유</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         </div>
