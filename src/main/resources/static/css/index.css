@@ -572,6 +572,8 @@ body {
 }
 #routeSheet[hidden],
 #shareSheet[hidden],
+#shareNativeBtn[hidden],
+#placeSheet[hidden],
 #toast[hidden] {
   display: none;
 }
@@ -896,9 +898,12 @@ body {
   gap: 4px;
   height: 26px;
   padding: 0 10px;
+  border: 0; /* 12/02 버튼이 됨 (누르면 이 장소 행사 목록) — 기본 버튼 모양 지움 */
   background: var(--text);
   color: var(--bg);
+  font: inherit;
   font-size: 13px;
+  cursor: pointer;
 }
 .place-band[hidden] {
   display: none;
@@ -2989,14 +2994,52 @@ body {
     bottom: calc(var(--sheet-bar-height) + 6px);
     gap: 8px;
   }
+  /* 띠 = 알약 버튼 44px "이 장소 행사 1 / 5 · 장소 | 목록 ▾" (12/02 확정 시안 2-A). 누르면 이 장소 행사 목록 시트
+     장소가 길면 장소만 줄임표 — 수 · 목록 글은 늘 보이게, 띠가 화면 폭(양옆 16px)을 넘지 않게 */
   .place-band {
     order: 1;
     align-self: flex-start;
+    box-sizing: border-box;
+    max-width: calc(100% - 32px);
+    height: 44px;
     margin-left: 16px;
-    font-size: 12px;
+    padding: 0 14px 0 16px;
+    gap: 0;
+    border-radius: 22px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-float);
+  }
+  .place-band:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .band-count {
+    flex: none;
   }
   .band-place {
-    display: none; /* 모바일 띠는 수만 (장소는 카드 안 장소 줄) */
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .band-sep {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 10px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+  .band-list {
+    flex: none;
+    font-weight: 700;
+  }
+  .band-caret {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-left: 2px;
   }
   #previewStripWrap {
     order: 2;
@@ -3250,6 +3293,144 @@ body {
     align-self: center;
     margin-top: 8px;
   }
+
+  /* ----- 이 장소 행사 목록 (하단 시트, 12/02 확정 시안 2-A — docs/design/2026-12-02-map-place-list.md) -----
+     높이는 내용만큼, 최대 60vh → 위쪽 지도 · 마커가 보임. 덮개는 옅게(--dim-soft). 목록이 길면 시트 안에서만 스크롤 */
+  #placeSheet {
+    position: fixed;
+    inset: 0;
+    z-index: 110; /* 길찾기 · 공유 창과 같은 층 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: var(--dim-soft);
+  }
+  .place-sheet {
+    box-sizing: border-box; /* 물려받은 아래 안전 영역(padding-bottom)까지 60vh 안에 (홈 표시줄 기기에서 34px 더 올라오지 않게) */
+    max-height: 60vh;
+    max-height: 60dvh; /* 주소창이 줄었다 늘어도 시트가 화면 밖으로 안 나가게 (지원 브라우저만) */
+    border-radius: 16px 16px 0 0;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .place-sheet.dragging {
+    transition: none; /* 끄는 동안은 손가락을 바로 따라옴 */
+  }
+  /* 손잡이 + 머리 = 끌어서 닫는 자리 (세로로 끌 때 페이지 · 지도가 같이 움직이지 않게) */
+  .place-sheet-grip {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    touch-action: none;
+    -webkit-user-select: none; /* 끌 때 제목 글자가 선택되지 않게 */
+    user-select: none;
+    cursor: grab;
+  }
+  .place-sheet .sheet-handle {
+    display: block; /* 지도 탭 목록 시트의 손잡이 숨김(.sheet-handle)을 이 시트에선 되살림 */
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line-strong);
+  }
+  /* .route-head(아래쪽에 정의)를 이기려고 .place-sheet 를 붙임 — 같은 무게면 뒤 규칙이 이겨 18px · 가운데 정렬이 됨 */
+  .place-sheet .place-sheet-head {
+    align-items: flex-start;
+    padding: 4px 8px 12px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .place-sheet-titles {
+    min-width: 0;
+    padding-top: 10px;
+  }
+  .place-sheet .place-sheet-head h2 {
+    font-size: 17px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .place-sheet-count {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .place-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 8px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain; /* 끝까지 스크롤해도 뒤 페이지 · 지도로 넘어가지 않게 */
+    -webkit-overflow-scrolling: touch;
+  }
+  .place-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 72px;
+    box-sizing: border-box;
+    padding: 8px 16px 8px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* 보는 중 행: 바탕색만으로는 색 구분이 어려운 사람이 못 알아봄 → 왼쪽 3px 막대로 모양 표시를 하나 더 (12/02 검증) */
+  .place-row[aria-current="true"] {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .place-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .place-thumb {
+    flex: none;
+    width: 48px;
+    height: 64px;
+    object-fit: cover;
+  }
+  /* 사진이 오기 전 빈 칸 색 — img 만 (기본 그림 .default-poster 는 분류색 바탕을 그대로) */
+  img.place-thumb {
+    background: var(--surface);
+  }
+  .place-row-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .place-row-title {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .place-row-date {
+    font-size: 12px;
+    color: var(--sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .place-row-badge {
+    flex: none;
+  }
+  .viewing-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    white-space: nowrap;
+    background: var(--accent);
+    color: var(--on-accent); /* 밝은 테마 흰 글자 · 어두운 테마는 밝은 주 색 위라 진한 글자 (theme.css) */
+  }
   .route-head {
     display: flex;
     align-items: center;
@@ -3436,7 +3617,8 @@ body {
   }
   /* 길찾기 · 공유 창이 열려 있으면 토스트는 시트 위(덮개 위쪽)에 */
   #routeSheet:not([hidden]) ~ #toast,
-  #shareSheet:not([hidden]) ~ #toast {
+  #shareSheet:not([hidden]) ~ #toast,
+  #placeSheet:not([hidden]) ~ #toast {
     bottom: auto;
     top: calc(env(safe-area-inset-top, 0px) + 80px);
   }
@@ -4548,7 +4730,8 @@ body {
   }
   /* 길찾기 · 공유 창이 떠 있으면 뒤 페이지는 스크롤 안 되게 */
   body:has(#routeSheet:not([hidden])),
-  body:has(#shareSheet:not([hidden])) {
+  body:has(#shareSheet:not([hidden])),
+  body:has(#placeSheet:not([hidden])) {
     overflow: hidden;
   }
 }
@@ -4932,6 +5115,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lang-sheet {
     animation: none !important;
+  }
+  /* 이 장소 행사 목록: 올라오는 · 끌다 놓을 때 되돌아가는 움직임 없이 (12/02) */
+  .place-sheet {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

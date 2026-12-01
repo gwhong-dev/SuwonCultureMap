@@ -15,6 +15,15 @@ const {
   detailPagerLabel,
   SWIPE_MIN_PX,
   swipeStep,
+  placeListIndex,
+  placeBandAria,
+  placeListCountText,
+  placeListBadge,
+  placeListPick,
+  placeSheetPanY,
+  SHEET_CLOSE_PX,
+  SHEET_FLICK_SPEED,
+  sheetDragClose,
 } =require("../../main/resources/static/strip-nav.js");
 
 test("키보드: → 다음 · ← 이전, 다른 키는 0", () => {
@@ -158,4 +167,59 @@ test("상세 좌우 밀기: 가로 60px 이상 · 세로의 2배 넘을 때만, 
   assert.strictEqual(swipeStep(-(SWIPE_MIN_PX - 1), 0), 0); // 짧음
   assert.strictEqual(swipeStep(-80, 50), 0); // 비스듬함 = 세로 스크롤
   assert.strictEqual(swipeStep(0, -200), 0);
+});
+
+// ===== 이 장소 행사 목록 시트 (12/02 확정 시안 2-A) =====
+
+test("장소 목록: 지금 보는 행사의 자리 (날짜순 목록 안), 없으면 -1", () => {
+  assert.strictEqual(placeListIndex([11, 22, 33], 22), 1);
+  assert.strictEqual(placeListIndex([11, 22, 33], 11), 0);
+  assert.strictEqual(placeListIndex([11, 22, 33], 44), -1);
+  assert.strictEqual(placeListIndex([], 11), -1);
+});
+
+test("장소 목록: 띠 버튼의 보조기기 이름은 보이는 글로 시작 + 무엇이 열리는지 (WCAG 2.5.3)", () => {
+  assert.strictEqual(placeBandAria(0, 5, "수원화성박물관"), "이 장소 행사 1 / 5 · 수원화성박물관, 5개 목록 열기");
+  assert.strictEqual(placeBandAria(4, 5, "행궁"), "이 장소 행사 5 / 5 · 행궁, 5개 목록 열기");
+  assert.strictEqual(placeBandAria(-1, 3, ""), "이 장소 행사 1 / 3, 3개 목록 열기"); // 자리를 모르면 1번째부터, 장소명이 없으면 뺌
+});
+
+test("장소 목록: 시트가 마커를 가리면 지도를 시트 위 칸 가운데로 올림", () => {
+  assert.strictEqual(placeSheetPanY(100, 300, 40), 0); // 시트 위로 충분히 보임
+  assert.strictEqual(placeSheetPanY(340, 267, 40), 207); // 가운데(340) → 위 칸 가운데(133.5)
+  assert.strictEqual(placeSheetPanY(240, 267, 40), 107); // 윗변 바로 위(여백 안)도 옮김
+  assert.strictEqual(placeSheetPanY(340, 0, 40), 0); // 시트 높이를 못 재면 그대로
+});
+
+test("장소 목록: 머리 아래 줄은 개수 · 날짜순", () => {
+  assert.strictEqual(placeListCountText(12), "이 장소 행사 12개 · 날짜순");
+});
+
+test("장소 목록: 행 배지는 하나 — 보는 중 > 진행 예정 D-n > 진행 중 · 종료, 날짜 모르면 없음", () => {
+  assert.strictEqual(placeListBadge("upcoming", true), "viewing");
+  assert.strictEqual(placeListBadge(null, true), "viewing"); // 날짜를 몰라도 보는 중은 표시
+  assert.strictEqual(placeListBadge("upcoming", false), "dday");
+  assert.strictEqual(placeListBadge("open", false), "status");
+  assert.strictEqual(placeListBadge("ended", false), "status");
+  assert.strictEqual(placeListBadge(null, false), "");
+});
+
+test("장소 목록: 보던 행사 행을 누르면 닫기만, 다른 행은 그 카드로 이동", () => {
+  assert.strictEqual(placeListPick(22, 22), "close");
+  assert.strictEqual(placeListPick(33, 22), "move");
+});
+
+test("장소 목록: 끌어 닫기 — 80px 이상이면 천천히 끌어도 닫힘", () => {
+  assert.strictEqual(SHEET_CLOSE_PX, 80);
+  assert.strictEqual(sheetDragClose(80, 2000), true);
+  assert.strictEqual(sheetDragClose(79, 2000), false);
+  assert.strictEqual(sheetDragClose(0, 100), false);
+});
+
+test("장소 목록: 끌어 닫기 — 짧아도 빠르게 튕기면 닫힘, 손떨림(20px 미만)은 빼고", () => {
+  assert.strictEqual(SHEET_FLICK_SPEED, 0.5);
+  assert.strictEqual(sheetDragClose(40, 60), true); // 0.67px/ms
+  assert.strictEqual(sheetDragClose(40, 200), false); // 0.2px/ms — 천천히 조금
+  assert.strictEqual(sheetDragClose(15, 5), false); // 너무 짧음 (탭 · 손떨림)
+  assert.strictEqual(sheetDragClose(40, 0), false); // 시간 0 (나눗셈 방어)
 });

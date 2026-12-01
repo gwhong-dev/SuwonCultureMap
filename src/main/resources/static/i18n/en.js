@@ -158,6 +158,10 @@
   "strip.hint": "Enter details · Space save · ← → browse",
   "card.detail": "Details",
   "card.placeBand": "Events at this place {n}",
+  "card.placeList": "List",
+  "placeList.count": "{n} events at this place · by date",
+  "placeList.viewing": "Viewing",
+  "placeList.open": "open list of {n} events",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "Saved",
@@ -266,6 +270,8 @@
   "share.title": "Share",
   "share.kakao": "Send via KakaoTalk",
   "share.copyLink": "Copy link",
+  "share.native": "Share via other apps",
+  "share.nativeFailed": "Couldn't share. Please copy the link instead",
   "share.viewOnMap": "View on map",
   "share.sdkFailed": "Couldn't load KakaoTalk sharing. Please copy the link instead",
   "share.failed": "KakaoTalk sharing failed. Please copy the link instead",

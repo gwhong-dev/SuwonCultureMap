@@ -158,6 +158,10 @@
   "strip.hint": "Enter 詳細・Space お気に入り・← → 切り替え",
   "card.detail": "詳細を見る",
   "card.placeBand": "この会場のイベント {n}",
+  "card.placeList": "一覧",
+  "placeList.count": "この会場のイベント {n}件 · 日付順",
+  "placeList.viewing": "表示中",
+  "placeList.open": "{n}件の一覧を開く",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "お気に入り",
@@ -266,6 +270,8 @@
   "share.title": "共有",
   "share.kakao": "カカオトークで送る",
   "share.copyLink": "リンクをコピー",
+  "share.native": "他のアプリで共有",
+  "share.nativeFailed": "共有できませんでした。リンクのコピーをご利用ください",
   "share.viewOnMap": "地図で見る",
   "share.sdkFailed": "カカオトーク共有を読み込めませんでした。リンクのコピーをご利用ください",
   "share.failed": "カカオトーク共有に失敗しました。リンクのコピーをご利用ください",
