@@ -23,6 +23,9 @@ async function shot(page, svgFile, size, dest) {
   await shot(page, path.join(out, "icon.svg"), 192, path.join(brand, "icon-192.png"));
   await shot(page, path.join(out, "icon.svg"), 512, path.join(brand, "icon-512.png"));
   await shot(page, path.join(brand, "favicon.svg"), 32, path.join(brand, "favicon-32.png"));
+  // manifest purpose "any" = 둥근 B2 아이콘 그대로 (투명 바탕). 꽉 찬 icon-192 · 512 는 "maskable" 전용 (개선 11번)
+  await shot(page, path.join(brand, "favicon.svg"), 192, path.join(brand, "icon-any-192.png"));
+  await shot(page, path.join(brand, "favicon.svg"), 512, path.join(brand, "icon-any-512.png"));
   await shot(page, path.join(out, "favicon-16.svg"), 16, path.join(out, "favicon-16.png"));
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.goto("file://" + path.join(out, "og.html"));
