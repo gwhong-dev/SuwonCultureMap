@@ -71,6 +71,8 @@ class BrandAssetsTest {
         { "/brand/apple-touch-icon.png", "image/png" },
         { "/brand/icon-192.png", "image/png" },
         { "/brand/icon-512.png", "image/png" },
+        { "/brand/icon-any-192.png", "image/png" },
+        { "/brand/icon-any-512.png", "image/png" },
         { "/brand/og-image.png", "image/png" },
         { "/brand/logo.svg", "image/svg+xml" },
         { "/brand/fonts/Pretendard-Regular.subset.woff2", "font/woff2" },
@@ -108,7 +110,24 @@ class BrandAssetsTest {
     assertThat(m.path("name").asText()).isEqualTo("수원바이블 · 수원 문화지도");
     assertThat(m.path("short_name").asText()).isEqualTo("수원바이블");
     assertThat(m.path("theme_color").asText()).isEqualTo("#b4472a");
-    assertThat(m.path("icons").findValuesAsText("sizes")).containsExactly("192x192", "512x512");
+    assertThat(m.path("icons").findValuesAsText("sizes")).containsExactly("192x192", "512x512", "192x192", "512x512");
+  }
+
+  @Test
+  void manifest_아이콘은_any_와_maskable_을_따로_둠() throws Exception {
+    // 개선 11번 (12/1): "any maskable" 한 장으로 두 용도를 겸하면 any(원 그대로)에선 여백이 커 작아 보이고
+    // 크롬 · Lighthouse 도 권하지 않음 → any = 둥근 B2 아이콘(투명 바탕), maskable = 벽돌색 꽉 찬 바탕(안전 영역 안)
+    JsonNode icons = new ObjectMapper().readTree(body("/brand/manifest.json")).path("icons");
+    java.util.Map<String, java.util.List<String>> byPurpose = new java.util.HashMap<>();
+    for (JsonNode i : icons) {
+      String purpose = i.path("purpose").asText();
+      assertThat(purpose).as(i.path("src").asText()).isIn("any", "maskable");
+      byPurpose.computeIfAbsent(purpose, k -> new java.util.ArrayList<>()).add(i.path("sizes").asText());
+      assertThat(mockMvc.perform(get(i.path("src").asText())).andReturn().getResponse().getStatus())
+          .as(i.path("src").asText()).isEqualTo(200);
+    }
+    assertThat(byPurpose.get("any")).containsExactlyInAnyOrder("192x192", "512x512");
+    assertThat(byPurpose.get("maskable")).containsExactlyInAnyOrder("192x192", "512x512");
   }
 
   private String body(String path) throws Exception {

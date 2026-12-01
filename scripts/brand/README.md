@@ -20,7 +20,8 @@
 | `logo.svg` | 화면용 묶음: `#wordmark` · `#tagline` · `#seal` (`<svg><use href="/brand/logo.svg#wordmark"/></svg>`) |
 | `favicon.svg` · `favicon-32.png` | B2 아이콘 (벽돌 원 + 성곽선 + 글자). 32px 에선 글자가 거의 안 보여도 원 + 성곽선으로 알아봄 |
 | `../favicon.ico` | B2 아이콘 16px + 32px |
-| `apple-touch-icon.png` (180) · `icon-192.png` · `icon-512.png` | 벽돌색 꽉 찬 바탕 + B2 원 안 내용 0.9배 (maskable 안전 영역 = 반지름 80% 안) |
+| `apple-touch-icon.png` (180) · `icon-192.png` · `icon-512.png` | 벽돌색 꽉 찬 바탕 + B2 원 안 내용 0.9배 (maskable 안전 영역 = 반지름 80% 안 — 실측 가장 먼 점 36% < 40%). manifest 에선 `maskable` 전용 |
+| `icon-any-192.png` · `icon-any-512.png` | B2 아이콘 그대로(투명 바탕 원) = manifest `any` 용. `any maskable` 한 장 겸용은 크롬이 권하지 않아 나눔 (12/1 개선 11번) |
 | `og-image.png` (1200×630) | 종이 바탕 · 왼쪽 세로선 · W4 워드마크 80px + 부제 · 설명 · 주소, 오른쪽 B2 아이콘 230px |
 
 ### `logo.svg` 기호와 크기
