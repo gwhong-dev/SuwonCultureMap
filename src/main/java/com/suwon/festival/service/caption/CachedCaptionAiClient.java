@@ -79,7 +79,12 @@ public class CachedCaptionAiClient implements CaptionAiClient {
 
     if (isPaused()) throw new RateLimitedException(); // 하루 몫을 쓰지 않고 바로 PENDING
     if (!reserveCall()) throw new LimitReachedException(dailyLimit);
-    waitTurn();
+    try {
+      waitTurn();
+    } catch (RateLimitedException e) {
+      releaseCall(); // 부르지 못했으니 잡아 둔 몫을 돌려줌 (#280 검증 지적)
+      throw e;
+    }
     Optional<ParsedEvent> result;
     try {
       result = ai.parse(blockText); // 실패는 예외로 올라감 → 보관 안 함
@@ -156,6 +161,10 @@ public class CachedCaptionAiClient implements CaptionAiClient {
     budgetUsed++;
     log.info("캡션 AI 호출 (오늘 {}/{})", budgetUsed, dailyLimit);
     return true;
+  }
+
+  private synchronized void releaseCall() {
+    if (budgetUsed > 0 && budgetUsed <= dailyLimit) budgetUsed--;
   }
 
   // 공백 차이는 같은 글로 봄. SHA-256 앞 32글자 (BlockKeys 와 같은 길이)

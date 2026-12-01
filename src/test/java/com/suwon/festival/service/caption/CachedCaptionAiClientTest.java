@@ -218,11 +218,13 @@ class CachedCaptionAiClientTest {
   }
 
   @Test
-  void 기다리다_중단되면_AI를_부르지_않고_중단_표시를_남김() {
+  void 기다리다_중단되면_AI를_부르지_않고_중단_표시를_남기며_몫을_돌려줌() {
     CountingAi ai = new CountingAi();
-    CachedCaptionAiClient client = new CachedCaptionAiClient(ai, "gemini-test", repository, clock, 10,
+    boolean[] interrupt = { true };
+    CachedCaptionAiClient client = new CachedCaptionAiClient(ai, "gemini-test", repository, clock, 2,
         CachedCaptionAiClient.MIN_INTERVAL, CachedCaptionAiClient.COOL_DOWN, d -> {
-          throw new InterruptedException();
+          if (interrupt[0]) throw new InterruptedException();
+          clock.now = clock.now.plus(d);
         });
     client.parse("글 1");
     try {
@@ -232,5 +234,9 @@ class CachedCaptionAiClientTest {
     } finally {
       Thread.interrupted(); // 다음 시험에 남기지 않음
     }
+    interrupt[0] = false;
+    client.parse("글 2"); // 하루 몫 2회 중 중단된 1회는 돌려받아 아직 남음
+    assertThat(ai.calls).isEqualTo(2);
+    assertThatThrownBy(() -> client.parse("글 3")).isInstanceOf(CachedCaptionAiClient.LimitReachedException.class);
   }
 }
