@@ -80,7 +80,7 @@ public class GeminiCaptionClient implements CaptionAiClient {
       body = restTemplate.postForObject(URL, new HttpEntity<>(requestBody(blockText), headers), String.class);
     } catch (HttpStatusCodeException e) {
       // 응답 본문 · 주소는 남기지 않음 (상태 번호만)
-      throw new GeminiException("Gemini HTTP " + e.getStatusCode().value());
+      throw new GeminiException("Gemini HTTP " + e.getStatusCode().value(), e.getStatusCode().value());
     } catch (RestClientException e) {
       throw new GeminiException("Gemini 연결 실패: " + e.getClass().getSimpleName());
     }
@@ -202,10 +202,21 @@ public class GeminiCaptionClient implements CaptionAiClient {
     }
   }
 
-  // 호출 실패 (메시지에 키 · 주소 · 응답 본문을 넣지 않음)
+  // 호출 실패 (메시지에 키 · 주소 · 응답 본문을 넣지 않음). httpStatus = HTTP 상태 번호, 응답을 못 받았으면 0
   public static class GeminiException extends RuntimeException {
+    private final int httpStatus;
+
     public GeminiException(String message) {
+      this(message, 0);
+    }
+
+    public GeminiException(String message, int httpStatus) {
       super(message);
+      this.httpStatus = httpStatus;
+    }
+
+    public int httpStatus() {
+      return httpStatus;
     }
   }
 }
