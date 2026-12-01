@@ -158,6 +158,10 @@
   "strip.hint": "Enter details · Space save · ← → browse",
   "card.detail": "Details",
   "card.placeBand": "Events at this place {n}",
+  "card.placeList": "List",
+  "placeList.count": "{n} events at this place · by date",
+  "placeList.viewing": "Viewing",
+  "placeList.open": "open list of {n} events",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "Saved",

@@ -158,6 +158,10 @@
   "strip.hint": "Enter 详情・Space 收藏・← → 切换",
   "card.detail": "查看详情",
   "card.placeBand": "此地点的活动 {n}",
+  "card.placeList": "列表",
+  "placeList.count": "此地点共 {n} 个活动 · 按日期排序",
+  "placeList.viewing": "正在查看",
+  "placeList.open": "打开 {n} 个活动的列表",
 
   // ===== 찜 · 최근 본 =====
   "fav.label": "收藏",

@@ -88,6 +88,9 @@ var nav = createNavHistory({
     } else if (layer === "share") {
       open = !document.getElementById("shareSheet").hidden;
       closeShareSheet();
+    } else if (layer === "placeList") {
+      open = placeSheetShown();
+      closePlaceSheet();
     }
     return open;
   },
@@ -1691,6 +1694,11 @@ document.addEventListener("keydown", function (e) {
     // PC 길찾기 작은 창이 열려 있으면 그것만 닫음
     if (routePopEvent) {
       closeRoutePop(true);
+      return;
+    }
+    // 이 장소 행사 목록 시트 (지도 탭 위)
+    if (placeSheetShown()) {
+      closePlaceSheet();
       return;
     }
     // 길찾기 · 공유 창이 상세 위에 열려 있으면 그것만 닫음
@@ -3585,6 +3593,7 @@ function renderPreviewStrip(sortedItems) {
   var strip = document.getElementById("previewStrip");
   var focusSpot = stripFocusSpot();
   closeRoutePop(false); // 카드(= 창을 연 버튼)를 새로 그리면 창 자리가 사라짐
+  closePlaceSheet(); // 필터 · 마커 누름으로 카드 줄이 바뀌면 시트의 목록 · 보는 중 표시가 옛것이 됨
   strip.innerHTML = "";
 
   // 같은 장소 행사끼리 붙여서 배치 (같은 장소 1/3 → 2/3 → 3/3), 장소 묶음은 탭한 마커에서 가까운 순
@@ -3689,9 +3698,14 @@ function updatePreviewLabel() {
   var bandCount = current ? placeBandCount(Number(current.dataset.groupIndex), Number(current.dataset.groupSize)) : ""; // strip-nav.js
   band.hidden = !bandCount;
   if (bandCount) {
+    // 띠 = 버튼 "이 장소 행사 1 / 5 · 장소 | 목록 ▾" → 누르면 이 장소 행사 목록 시트 (12/02 확정 시안 2-A)
     band.innerHTML =
-      I18n.t("card.placeBand", { n: "<strong>" + bandCount + "</strong>" }) +
-      (current.dataset.place ? '<span class="band-place"> · ' + escapeHtml(current.dataset.place) + "</span>" : "");
+      '<span class="band-count">' + I18n.t("card.placeBand", { n: "<strong>" + bandCount + "</strong>" }) + "</span>" +
+      (current.dataset.place ? '<span class="band-place">&nbsp;· ' + escapeHtml(current.dataset.place) + "</span>" : "") +
+      '<span class="band-sep" aria-hidden="true"></span>' +
+      '<span class="band-list">' + escapeHtml(I18n.t("card.placeList")) + "</span>" +
+      '<svg class="band-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>';
+    band.setAttribute("aria-label", placeBandAria(Number(current.dataset.groupIndex), Number(current.dataset.groupSize), current.dataset.place)); // strip-nav.js (보이는 글로 시작)
   }
   var arrows = stripArrowState(index, cards.length); // strip-nav.js
   document.getElementById("previewPrev").hidden = !arrows.prev;
@@ -3823,6 +3837,7 @@ function showDefaultPreview() {
 }
 
 function hidePreview() {
+  closePlaceSheet(); // 지도 탭을 떠남 (홈 · 목록 · 찜 · 검색 · PC 폭) → 띠와 함께 닫힘
   if (previewEventId === null) return;
   previewEventId = null;
   previewOrigin = null;
@@ -3896,6 +3911,7 @@ document.addEventListener("keydown", function (e) {
   if (previewEventId === null || !document.getElementById("previewArea").classList.contains("show")) return;
   if (document.body.classList.contains("detail-open") || searchOpen) return;
   if (!document.getElementById("routeSheet").hidden || !document.getElementById("shareSheet").hidden) return;
+  if (placeSheetShown()) return; // 이 장소 행사 목록이 열려 있으면 뒤 카드 줄은 그대로
   var el = document.activeElement || document.body;
   var step = stripKeyStep({
     key: e.key,
@@ -3924,6 +3940,175 @@ document.getElementById("previewStrip").addEventListener(
   },
   { passive: false },
 );
+
+// ===== 이 장소 행사 목록 (하단 시트, 12/02 확정 시안 2-A — docs/design/2026-12-02-map-place-list.md) =====
+// 카드 줄 위 띠 "이 장소 행사 1 / 5" 를 누르면 그 장소 행사 전부를 날짜순으로 (모바일 지도 탭 전용 — PC 는 카드 줄이 없음)
+//  - 높이는 내용만큼 최대 60vh → 위쪽 지도 · 마커가 보임. 10개가 넘어도 시트 안에서만 스크롤
+//  - 행을 누르면 시트를 닫고 그 행사 카드로 (카드 줄 · 띠 · 마커 함께). 보던 행사면 닫기만
+//  - 닫기: ✕ · 덮개 · Esc · 손잡이/머리 아래로 끌기 · 뒤로 가기 (nav "placeList" 칸, 주소는 그대로)
+//  - 길찾기 창(openRouteSheet)과 같은 틀: dialogFocus 로 포커스 들고 나기, nav 로 뒤로 가기
+function placeSheetShown() {
+  return !document.getElementById("placeSheet").hidden;
+}
+
+function openPlaceSheet() {
+  if (previewEventId === null || placeSheetShown()) return;
+  var item = previewItem(previewEventId);
+  var group = item && item.group;
+  if (!group || group.length < 2) return; // 띠는 2개 이상일 때만 보이지만 혹시 몰라
+  var ids = group.map(function (it) {
+    return it.event.id;
+  });
+  var currentIndex = placeListIndex(ids, previewEventId); // strip-nav.js
+  document.getElementById("placeSheetTitle").textContent = eventPlace(item.event) || item.event.title;
+  document.getElementById("placeSheetCount").textContent = placeListCountText(group.length); // strip-nav.js
+  var list = document.getElementById("placeSheetList");
+  list.innerHTML = "";
+  group.forEach(function (it, i) {
+    list.appendChild(placeRowEl(it, i === currentIndex));
+  });
+  var sheet = document.getElementById("placeSheet");
+  sheet.querySelector(".place-sheet").style.transform = "";
+  sheet.hidden = false;
+  document.getElementById("previewPlaceBand").setAttribute("aria-expanded", "true");
+  // 보는 행사 행이 목록 아래쪽이면 보이게 (열자마자 맨 위 몇 개만 보여 지금 행사를 놓치지 않게)
+  var currentRow = list.children[currentIndex];
+  if (currentRow) currentRow.scrollIntoView({ block: "nearest" });
+  // 닫으면 띠로 돌아가게: iOS Safari 는 버튼을 눌러도 포커스를 주지 않아 body 가 기억됨 → 띠를 먼저 잡아 둠
+  var bandEl = document.getElementById("previewPlaceBand");
+  if (!document.activeElement || document.activeElement === document.body) {
+    bandEl.focus({ preventScroll: true });
+  }
+  // 첫 포커스는 보는 중 행 (✕ 보다 "지금 어디인지"가 먼저), 없으면 창 안 첫 버튼
+  dialogFocus.opened("placeList", document.querySelector("#placeSheet .place-sheet"));
+  if (currentRow) currentRow.querySelector(".place-row").focus({ preventScroll: true });
+  panMarkerAbovePlaceSheet(item);
+  nav.open("placeList");
+  syncUrlState();
+}
+
+// 시트가 이 장소 마커를 가리면 지도를 올려 시트 위 칸 가운데에 둠 (12/02 검증: 375×667 에서 행사 3개만 돼도 핀이 시트 뒤로)
+//  - 시트 윗변은 offsetTop 으로 잼 (올라오는 애니메이션 중이라 getBoundingClientRect 는 아직 아래쪽 값)
+//  - 닫을 때 되돌리지 않음 (사용자가 그사이 지도를 움직였을 수 있음)
+function panMarkerAbovePlaceSheet(item) {
+  if (!map || !item.locMarker) return;
+  try {
+    var mapRect = document.getElementById("map").getBoundingClientRect();
+    var sheetTop = document.querySelector("#placeSheet .place-sheet").offsetTop - mapRect.top;
+    var point = map.getProjection().containerPointFromCoords(item.locMarker.marker.getPosition());
+    var dy = placeSheetPanY(point.y, sheetTop, 40); // strip-nav.js — 핀 머리 높이만큼 여유
+    if (dy) map.panBy(0, dy);
+  } catch (e) {} // 지도를 못 쓰면 그냥 둠 (시트는 그대로 열림)
+}
+
+function closePlaceSheet() {
+  var sheet = document.getElementById("placeSheet");
+  if (sheet.hidden) return;
+  sheet.hidden = true;
+  // 끄는 도중 다른 이유(카드 줄 다시 그림 · 뒤로 가기)로 닫히면 pointerup 이 안 와서 끌기 표시가 남음 → 여기서도 지움
+  var panel = sheet.querySelector(".place-sheet");
+  panel.classList.remove("dragging");
+  panel.style.transform = "";
+  document.getElementById("placeSheetList").innerHTML = ""; // 다음에 열 때 새로 (닫힌 동안 옛 행이 남아 낭독되지 않게)
+  document.getElementById("previewPlaceBand").setAttribute("aria-expanded", "false");
+  dialogFocus.closed("placeList"); // 띠로 돌아감 (띠가 숨었으면 그대로 — dialog-focus.js)
+  nav.close("placeList");
+  syncUrlState();
+}
+
+// 행 하나: [포스터 48×64] 제목 / 날짜 · 시간 [배지]. 행 전체가 버튼
+function placeRowEl(item, current) {
+  var event = item.event;
+  var li = document.createElement("li");
+  var row = document.createElement("button");
+  row.type = "button";
+  row.className = "place-row";
+  row.dataset.eventId = event.id;
+  if (current) row.setAttribute("aria-current", "true");
+  var kind = placeListBadge(eventStatus(event), current); // strip-nav.js
+  var badge = "";
+  if (kind === "viewing") badge = '<span class="viewing-badge">' + escapeHtml(I18n.t("placeList.viewing")) + "</span>";
+  else if (kind === "dday") badge = '<span class="dday-badge">' + escapeHtml(ddayText(event)) + "</span>";
+  else if (kind === "status") badge = '<span class="status-badge ' + eventStatus(event) + '">' + escapeHtml(statusLabel(eventStatus(event))) + "</span>";
+  row.innerHTML =
+    (event.imageUrl
+      ? '<img class="place-thumb" src="' + escapeHtml(event.imageUrl) + '" alt="" loading="lazy">'
+      : defaultPosterHtml(event, "place-thumb")) + // 사진이 없으면 기본 그림 (P6)
+    '<span class="place-row-body">' +
+    '<span class="place-row-title">' + escapeHtml(event.title) + "</span>" +
+    '<span class="place-row-date">' + escapeHtml(cardDateText(item)) + "</span>" +
+    "</span>" +
+    (badge ? '<span class="place-row-badge">' + badge + "</span>" : "");
+  posterOnError(row.querySelector("img.place-thumb"), event); // 사진을 못 불러오면 기본 그림 (P6)
+  row.addEventListener("click", function () {
+    pickPlaceRow(event.id);
+  });
+  li.appendChild(row);
+  return li;
+}
+
+// 행을 누름 → 시트를 닫고 그 행사 카드로 (stepPreview 와 같은 순서: 지금 카드 → 마커 → 띠 · 위치 글 → 카드 줄 스크롤)
+function pickPlaceRow(eventId) {
+  var action = placeListPick(eventId, previewEventId); // strip-nav.js
+  closePlaceSheet();
+  if (action === "close") return;
+  var card = findPreviewCard(eventId);
+  if (!card) return; // 카드 줄이 그새 바뀜 (다시 그리면 시트도 닫히므로 거의 없음)
+  var prevId = previewEventId;
+  previewEventId = eventId;
+  closeRoutePop(false);
+  moveMarkerTo(prevId, eventId);
+  updatePreviewLabel();
+  scrollStripTo(card, true);
+}
+
+document.getElementById("previewPlaceBand").addEventListener("click", openPlaceSheet);
+document.getElementById("placeSheetClose").addEventListener("click", closePlaceSheet);
+document.getElementById("placeSheet").addEventListener("click", function (e) {
+  if (e.target.id === "placeSheet") closePlaceSheet(); // 덮개(시트 바깥 지도 쪽)를 누르면 닫힘
+});
+
+// 손잡이 · 머리를 아래로 끌어 닫기 (strip-nav.js sheetDragClose: 80px 이상 또는 빠르게 튕김)
+// 목록 칸은 세로 스크롤이라 끌기에서 뺌. ✕ 버튼에서 시작한 누름도 뺌 (✕ 클릭이 끌기로 먹히지 않게)
+(function setupPlaceSheetDrag() {
+  var grip = document.getElementById("placeSheetGrip");
+  var panel = document.querySelector("#placeSheet .place-sheet");
+  var drag = null;
+  grip.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0 || (e.target.closest && e.target.closest("button"))) return;
+    drag = { id: e.pointerId, y: e.clientY, at: Date.now(), dy: 0 };
+    try {
+      grip.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    panel.classList.add("dragging");
+  });
+  grip.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = Math.max(0, e.clientY - drag.y); // 위로는 안 끌림 (높이는 내용만큼)
+    panel.style.transform = drag.dy ? "translateY(" + drag.dy + "px)" : "";
+  });
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var close = e.type === "pointerup" && sheetDragClose(drag.dy, Date.now() - drag.at); // strip-nav.js
+    drag = null;
+    panel.classList.remove("dragging");
+    panel.style.transform = ""; // 닫지 않으면 제자리로 (transition 으로 되돌아감)
+    if (close) closePlaceSheet();
+  }
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+  // 시트가 숨겨져 캡처가 풀리면 pointerup 이 안 옴 → 끌기 상태(drag)를 여기서 정리 (닫지는 않음)
+  grip.addEventListener("lostpointercapture", end);
+})();
+
+// 시트가 열린 동안 Tab 은 시트 안에서만 돎 (aria-modal — 덮개 뒤 카드 줄 · 탭 막대로 나가 Enter 로 상세가 시트 밑에 열리지 않게)
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || !placeSheetShown()) return;
+  var target = tabTrapTarget(document.querySelector("#placeSheet .place-sheet"), document.activeElement, e.shiftKey); // dialog-focus.js
+  if (!target) return;
+  e.preventDefault();
+  target.focus();
+});
 
 // ===== PC 상세 칸 (11/13 확정 시안 Q4 PcNavD1 — docs/design/2026-11-13-todo-additions.md "Q4") =====
 // 지도 | 상세 440px(늘 열림) | 목록 340px. 처음엔 목록 첫 행사, 넘기는 순서 = 오른쪽 목록 순서 (탭 · 분류 · 찜 정렬 그대로)
