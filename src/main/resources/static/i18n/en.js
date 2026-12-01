@@ -270,6 +270,8 @@
   "share.title": "Share",
   "share.kakao": "Send via KakaoTalk",
   "share.copyLink": "Copy link",
+  "share.native": "Share via other apps",
+  "share.nativeFailed": "Couldn't share. Please copy the link instead",
   "share.viewOnMap": "View on map",
   "share.sdkFailed": "Couldn't load KakaoTalk sharing. Please copy the link instead",
   "share.failed": "KakaoTalk sharing failed. Please copy the link instead",

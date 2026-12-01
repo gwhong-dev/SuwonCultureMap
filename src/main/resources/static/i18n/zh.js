@@ -270,6 +270,8 @@
   "share.title": "分享",
   "share.kakao": "通过 KakaoTalk 发送",
   "share.copyLink": "复制链接",
+  "share.native": "通过其他应用分享",
+  "share.nativeFailed": "分享失败，请使用复制链接",
   "share.viewOnMap": "在地图中查看",
   "share.sdkFailed": "无法加载 KakaoTalk 分享，请使用复制链接",
   "share.failed": "KakaoTalk 分享失败，请使用复制链接",

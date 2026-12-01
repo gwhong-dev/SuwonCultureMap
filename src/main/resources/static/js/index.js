@@ -1488,13 +1488,15 @@ document.getElementById("detailCopyBtn").addEventListener("click", function () {
     },
   );
 });
-// ----- 공유 창 (하단 시트): 카카오톡으로 보내기 · 링크 복사. 링크 = 이 행사 페이지 (/events/번호 — 미리보기에 행사 제목 · 포스터) -----
+// ----- 공유 창 (하단 시트): 카카오톡으로 보내기 · 링크 복사 · 다른 앱으로 공유. 링크 = 이 행사 페이지 (/events/번호 — 미리보기에 행사 제목 · 포스터) -----
 var KAKAO_JS_KEY = "7e3b2a42df77bc183241db2bcc6c3cbb"; // 지도 SDK 와 같은 JavaScript 키 (공개용 키)
 function eventShareUrl(event) {
   return eventShareLink(location.origin, event.id);
 }
 function openShareSheet(event) {
   document.getElementById("shareEvent").textContent = event.title;
+  // 기기 공유 창이 있을 때만 (아이폰 · 안드로이드 브라우저, 수원바이블 앱)
+  document.getElementById("shareNativeBtn").hidden = typeof navigator.share !== "function";
   document.getElementById("shareSheet").hidden = false;
   dialogFocus.opened("share", document.querySelector("#shareSheet .route-sheet"));
   nav.open("share");
@@ -1521,6 +1523,22 @@ document.getElementById("shareCopyBtn").addEventListener("click", function () {
     },
     function () {
       showToast(I18n.t("toast.copyFailed"));
+    },
+  );
+});
+// 다른 앱으로 공유: 기기 공유 창 (메시지 · 인스타그램 · 메모 등). 사용자가 닫으면(AbortError) 조용히, 그 밖 실패는 링크 복사 안내
+document.getElementById("shareNativeBtn").addEventListener("click", function () {
+  if (!detailEvent || typeof navigator.share !== "function") return;
+  var event = detailEvent;
+  var text = [document.getElementById("modalDate").textContent, eventPlace(event)].filter(Boolean).join(" · ");
+  navigator.share({ title: event.title, text: text, url: eventShareUrl(event) }).then(
+    function () {
+      closeShareSheet();
+    },
+    function (err) {
+      if (err && err.name === "AbortError") return;
+      console.warn("기기 공유 실패", err);
+      showToast(I18n.t("share.nativeFailed"));
     },
   );
 });

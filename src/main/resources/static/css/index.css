@@ -572,6 +572,7 @@ body {
 }
 #routeSheet[hidden],
 #shareSheet[hidden],
+#shareNativeBtn[hidden],
 #placeSheet[hidden],
 #toast[hidden] {
   display: none;
