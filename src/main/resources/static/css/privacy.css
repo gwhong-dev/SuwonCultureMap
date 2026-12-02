@@ -74,3 +74,24 @@ a {
 .back-link + .back-link {
   margin-left: 0.75rem;
 }
+
+/* 맨 위: ← 뒤로 + 제목 (page-back.js) */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.5rem 0 0.75rem -0.75rem;
+}
+.page-head h1 {
+  margin: 0;
+}
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
