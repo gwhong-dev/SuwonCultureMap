@@ -506,6 +506,23 @@
       </section>
     </div>
 
+    <!-- 가게 창 (12/02 결정): 지도의 가게 마커를 누르면 열림. 최근 인스타 게시물 사진 + 원문 링크 (shop-map.js openShopModal) -->
+    <div id="shopModal" class="lm-overlay" hidden>
+      <section class="lm-card" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+        <button id="shopClose" type="button" class="icon-btn lm-close" aria-label="닫기" data-i18n-attr="aria-label:common.close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <div class="lm-body">
+          <p class="lm-badges"><span id="shopKind" class="lm-kind"></span></p>
+          <h2 id="shopTitle" class="lm-title"></h2>
+          <p id="shopAddress" class="lm-history"></p>
+          <div id="shopPosts" class="shop-posts"></div>
+          <p id="shopNoPosts" class="lm-desc" data-i18n="shop.noPosts" hidden>아직 받아 온 게시물이 없어요.</p>
+          <a id="shopProfile" class="modal-link-btn" href="#" target="_blank" rel="noopener" data-i18n="shop.viewInstagram">인스타그램에서 보기 →</a>
+        </div>
+      </section>
+    </div>
+
     <div id="detailModal" class="modal-overlay">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <button id="modalCloseBtn" class="modal-close" aria-label="닫기" data-i18n-attr="aria-label:common.close">×</button>
@@ -618,6 +635,7 @@
     <script src="/calendar-strip.js"></script>
     <script src="/lang-picker.js"></script>
     <script src="/landmark-map.js"></script>
+    <script src="/shop-map.js"></script>
     <script src="/event-alert.js"></script>
     <script src="/js/index.js"></script>
   </body>

@@ -48,7 +48,7 @@ class RepositorySchemaTest {
   @Test
   void Flyway가_마지막_버전까지_적용함() {
     assertThat(flyway.info().current()).isNotNull();
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12"); // V12 = login_token (로그인 유지)
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("13"); // V13 = shop · shop_post (가게 인스타 게시물)
     assertThat(flyway.info().pending()).isEmpty();
   }
 

@@ -50,6 +50,12 @@ public class InstagramSyncService {
   // 예약 동기화와 POST /api/instagram/sync 가 겹치면 뒤의 것을 건너뜀 (ScheduledSyncJob 과 같은 방식, 서버 1대 기준)
   //  겹치면 한쪽 사진 정리가 다른 쪽이 아직 저장 안 한 사진 파일을 지울 수 있음
   private final AtomicBoolean running = new AtomicBoolean();
+  private ShopPostSync shopPostSync; // null = 가게 게시물 수집 안 함 (시험용 생성자)
+
+  @Autowired(required = false)
+  void setShopPostSync(ShopPostSync shopPostSync) {
+    this.shopPostSync = shopPostSync;
+  }
 
   @Autowired
   public InstagramSyncService(InstagramClient client, InstagramPostProcessor processor,
@@ -99,7 +105,9 @@ public class InstagramSyncService {
       return InstagramSyncResult.alreadyRunning();
     }
     try {
-      return collectAndRecord();
+      InstagramSyncResult result = collectAndRecord();
+      syncShops();
+      return result;
     } finally {
       try {
         cleanupExpired();
@@ -153,12 +161,25 @@ public class InstagramSyncService {
     }
   }
 
+  // 가게 게시물 (켜져 있을 때만). 실패해도 행사 수집 결과에는 영향 없음
+  void syncShops() {
+    if (shopPostSync == null || !instagramSwitch.isEnabled()) return;
+    try {
+      int n = shopPostSync.sync();
+      if (n > 0) log.info("가게 인스타 게시물 {}개", n);
+    } catch (RuntimeException e) {
+      log.warn("가게 인스타 수집 실패 {}", e.getClass().getSimpleName());
+    }
+  }
+
   void cleanupImages() {
     if (!imageStore.isEnabled() || eventRepository == null) return;
     Set<String> keep;
     try {
       keep = eventRepository.findImageUrlsBySource(Event.SOURCE_INSTAGRAM).stream()
-          .map(InstagramImageStore::mediaIdOf).filter(Objects::nonNull).collect(Collectors.toSet());
+          .map(InstagramImageStore::mediaIdOf).filter(Objects::nonNull)
+          .collect(Collectors.toCollection(java.util.HashSet::new));
+      if (shopPostSync != null) keep.addAll(shopPostSync.imageMediaIds()); // 가게 게시물 사진도 남김
     } catch (RuntimeException e) {
       // 쓰는 목록을 모르면 지우지 않음 (틀리게 지우면 사진을 다시 못 받을 수 있음)
       log.warn("인스타 사진 정리 건너뜀: 사용 중 목록 조회 실패 {}", e.getClass().getSimpleName());
