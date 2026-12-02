@@ -473,6 +473,23 @@
     </div>
 
     <!-- ===== 상세정보 큰 팝업창 ===== -->
+    <!-- 명소 상세 창 (11/13 결정 ②): 지도의 명소 마커를 누르면 열림. 행사 상세와 따로 (landmark-map.js openLandmarkModal) -->
+    <div id="landmarkModal" class="lm-overlay" hidden>
+      <section class="lm-card" role="dialog" aria-modal="true" aria-labelledby="landmarkTitle">
+        <button id="landmarkClose" type="button" class="icon-btn lm-close" aria-label="닫기" data-i18n-attr="aria-label:common.close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <img id="landmarkImage" class="lm-image" src="" alt="" hidden />
+        <div class="lm-body">
+          <p class="lm-badges"><span id="landmarkKind" class="lm-kind"></span> <span id="landmarkNonPublic" class="lm-closed" data-i18n="landmark.nonPublic" hidden>관람 불가</span></p>
+          <h2 id="landmarkTitle" class="lm-title"></h2>
+          <p id="landmarkHistory" class="lm-history"></p>
+          <p id="landmarkDesc" class="lm-desc"></p>
+          <a id="landmarkLink" class="modal-link-btn" href="#" target="_blank" rel="noopener" data-i18n="detail.viewSource">원문 보기 →</a>
+        </div>
+      </section>
+    </div>
+
     <div id="detailModal" class="modal-overlay">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <button id="modalCloseBtn" class="modal-close" aria-label="닫기" data-i18n-attr="aria-label:common.close">×</button>
@@ -582,6 +599,7 @@
     <script src="/pc-search.js"></script>
     <script src="/calendar-strip.js"></script>
     <script src="/lang-picker.js"></script>
+    <script src="/landmark-map.js"></script>
     <script src="/js/index.js"></script>
   </body>
 </html>

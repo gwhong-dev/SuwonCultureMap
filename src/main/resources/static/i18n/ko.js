@@ -71,6 +71,11 @@
   "chip.favOnly": "찜한 행사만", // PC 분류 펼침 목록 마지막 줄 (R5 A4)
   "chip.categoryList": "분류 고르기", // PC 분류 펼침 목록 이름
   "chip.free": "💸 무료",
+  "chip.landmark": "🏯 명소", // 메인 지도 명소 체크 칩 (landmark-map.js)
+  "landmark.nonPublic": "관람 불가",
+  "landmark.kindFortress": "수원화성",
+  "landmark.kindPalace": "화성행궁",
+  "landmark.loadFail": "명소를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   "chip.clearDate": "{title} 날짜 필터 해제",
   "chip.clearFilter": "{name} 필터 해제",
 

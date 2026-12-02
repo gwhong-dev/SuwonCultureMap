@@ -68,6 +68,11 @@
   "chip.favOnly": "仅看收藏", // PC 분류 펼침 목록 마지막 줄 (R5 A4)
   "chip.categoryList": "选择分类", // PC 분류 펼침 목록 이름
   "chip.free": "💸 免费",
+  "chip.landmark": "🏯 名胜", // 메인 지도 명소 체크 칩 (landmark-map.js)
+  "landmark.nonPublic": "不对外开放",
+  "landmark.kindFortress": "水原华城",
+  "landmark.kindPalace": "华城行宫",
+  "landmark.loadFail": "无法加载名胜，请稍后再试。",
   "chip.clearDate": "取消日期筛选：{title}",
   "chip.clearFilter": "取消筛选：{name}",
 
