@@ -2988,9 +2988,15 @@ function setNowPull(track, pull, over) {
 (function setupNowEndSwipe() {
   var track = document.getElementById("homeNowTrack");
   var start = null;
+  var springTimer = 0;
   function release() {
+    track.classList.add("springing"); // 제자리로 가는 동안만 transform · transition (index.css)
     track.classList.remove("pulling");
     setNowPull(track, 0, false); // 놓으면 260ms 에 제자리로 (index.css --pull-spring)
+    clearTimeout(springTimer);
+    springTimer = setTimeout(function () {
+      track.classList.remove("springing");
+    }, 300);
   }
   track.addEventListener(
     "touchstart",
@@ -3022,6 +3028,8 @@ function setNowPull(track, pull, over) {
           return;
         }
         start.pulling = true;
+        clearTimeout(springTimer);
+        track.classList.remove("springing");
         track.classList.add("pulling");
       }
       setNowPull(track, Math.max(0, -dx), homeEndSwipe(true, dx, dy));
