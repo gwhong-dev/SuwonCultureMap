@@ -4585,7 +4585,7 @@ body {
     border: 1px solid var(--line);
     background: var(--surface);
   }
-  /* 하단 고정: ♡ + 길찾기 */
+  /* 하단 고정: 길찾기 + 공유 + ♡ (작은 단추는 오른손 엄지 쪽 오른쪽) */
   #detailBar {
     position: fixed;
     left: 0;
