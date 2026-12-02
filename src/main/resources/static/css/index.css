@@ -4447,6 +4447,35 @@ body {
     white-space: pre-line;
     word-break: break-word;
   }
+  /* 장소 = 누르면 주소 복사 (점선 밑줄 + 복사 아이콘), 출처 = 누르면 원문 (12/02 메모) */
+  .detail-place-copy {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .detail-place-copy span,
+  .detail-source-link {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .detail-place-copy svg {
+    margin-left: 4px;
+    vertical-align: -2px;
+    color: var(--sub);
+  }
+  .detail-source-link {
+    color: inherit;
+  }
+  /* 출처 줄이 링크가 되면 아래 [인스타그램에서 보기] 단추는 겹치므로 숨김 */
+  #modalLinkBtn.in-source {
+    display: none !important;
+  }
   .modal-cal-date {
     margin: 12px 0 0;
     color: var(--sub);
@@ -4572,7 +4601,8 @@ body {
     border-top: 1px solid var(--line);
     background: var(--bg);
   }
-  #detailFavBtn {
+  #detailFavBtn,
+  #detailShareBtn {
     flex: none;
     width: 52px;
     height: 52px;

@@ -492,9 +492,6 @@
             </button>
           </div>
           <div class="head-actions">
-            <button id="detailShareBtn" type="button" class="icon-btn" aria-label="공유" data-i18n-attr="aria-label:share.title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4" /></svg>
-            </button>
             <button id="detailHeadFav" type="button" class="icon-btn" aria-label="찜하기" data-i18n-attr="aria-label:fav.fav" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg></button>
           </div>
         </header>
@@ -526,7 +523,7 @@
             <a id="modalCalBtn" class="modal-link-btn" href="#" data-i18n="detail.calendar">📅 캘린더</a>
             <a id="modalLinkBtn" class="modal-link-btn" href="#" target="_blank" rel="noopener" data-i18n="detail.viewSource">원문 보기 →</a>
           </div>
-          <!-- 모바일 전용: 소개(3줄 + 더보기) · 위치(작은 지도 + 주소 복사) -->
+          <!-- 모바일 전용: 소개(3줄 + 더보기) · 위치(작은 지도 + 주소) -->
           <section id="detailIntro" class="detail-section">
             <h3 data-i18n="detail.intro">소개</h3>
             <p id="detailIntroText"></p>
@@ -535,9 +532,9 @@
           <section id="detailLocation" class="detail-section">
             <h3 data-i18n="detail.location">위치</h3>
             <div id="modalMap" aria-hidden="true"></div>
+            <!-- 주소 복사는 정보 탭 '장소' 줄을 눌러서 (12/02 메모: 같은 단추가 두 군데 · 스크롤해야 보임) -->
             <div class="route-addr-row">
               <span id="detailAddress" class="route-addr"></span>
-              <button id="detailCopyBtn" type="button" class="copy-btn" data-i18n="route.copy">주소 복사</button>
             </div>
             <!-- 오시는 길: 가까운 정류장(버스 번호) · 역 — /api/events/{id}/transit, 비면 숨김 (transit-nearby.js) -->
             <div id="detailTransit" hidden></div>
@@ -545,9 +542,12 @@
             <button id="detailTransitRoute" type="button" class="transit-route-btn" data-i18n="transit.routeBtn">길찾기 (대중교통)</button>
           </section>
         </div>
-        <!-- 모바일 전용 하단 고정: ♡ + 길찾기 -->
+        <!-- 모바일 전용 하단 고정: ♡ + 공유 + 길찾기 (12/02 메모: 공유는 우상단보다 엄지 닿는 아래가 쓰기 좋음) -->
         <div id="detailBar">
           <button id="detailFavBtn" type="button" aria-label="찜하기" data-i18n-attr="aria-label:fav.fav" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg></button>
+          <button id="detailShareBtn" type="button" aria-label="공유" data-i18n-attr="aria-label:share.title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4" /></svg>
+          </button>
           <button id="detailRouteBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8-8-2z" /></svg><span data-i18n="route.title">길찾기</span>
           </button>

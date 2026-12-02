@@ -1346,7 +1346,9 @@ function renderDetailMobile(event) {
   if (schedule) rows.push([I18n.t("detail.schedule"), schedule]); // 값 안에 "일정 원문:" 이 있어 라벨은 "진행"
   if (time) rows.push([I18n.t("detail.time"), time]);
   var place = eventPlace(event);
-  if (place) rows.push([I18n.t("detail.place"), place]);
+  var address = extractAddress(event.info) || place || ""; // 복사할 주소 (없으면 장소명)
+  // 장소: 누르면 주소 복사 (12/02 메모 — 위치 탭 아래 [주소 복사] 단추 대신)
+  if (place) rows.push([I18n.t("detail.place"), place, address ? "place" : ""]);
   var fee = fields.fee || findInfo(lines, ["이용료", "요금", "입장료", "관람료", "참가비"], ["주차"]); // "주차요금" 은 제외
   if (fee) rows.push([I18n.t("detail.fee"), fee]);
   var contact = fields.contact || findInfo(lines, ["문의"]);
@@ -1354,11 +1356,19 @@ function renderDetailMobile(event) {
   var host = fields.host || findInfo(lines, ["주최", "주관"]);
   if (host) rows.push([I18n.t("detail.host"), host]);
   var source = sourceLabel(event); // 인스타 "인스타그램 @계정" · 수원문화DB
-  if (source) rows.push([I18n.t("detail.source"), source]);
+  var sourceLink = safeLink(event.link);
+  // 출처: 원문 주소가 있으면 줄 자체가 링크 → 아래 [인스타그램에서 보기 · 원문 보기] 단추는 숨김 (12/02 메모: 중복)
+  if (source) rows.push([I18n.t("detail.source"), source, sourceLink ? "source" : ""]);
+  document.getElementById("modalLinkBtn").classList.toggle("in-source", !!(source && sourceLink));
   var dl = document.getElementById("detailRows");
   dl.innerHTML = rows
     .map(function (row) {
-      return '<div class="detail-row"><dt>' + escapeHtml(row[0]) + "</dt><dd>" + escapeHtml(row[1]) + "</dd></div>";
+      var value = escapeHtml(row[1]);
+      if (row[2] === "place") value = detailPlaceCopyHtml(row[1]);
+      if (row[2] === "source") {
+        value = '<a class="detail-source-link" href="' + escapeHtml(sourceLink) + '" target="_blank" rel="noopener">' + value + " →</a>";
+      }
+      return '<div class="detail-row"><dt>' + escapeHtml(row[0]) + "</dt><dd>" + value + "</dd></div>";
     })
     .join("");
 
@@ -1372,10 +1382,18 @@ function renderDetailMobile(event) {
   more.hidden = true; // 창이 보인 뒤 measureIntro 가 3줄을 넘을 때만 다시 켬
   document.getElementById("detailIntro").hidden = !event.info;
 
-  // 위치: 주소 (없으면 장소명), 복사 버튼은 복사할 글이 있을 때만
-  var address = extractAddress(event.info) || place || "";
+  // 위치: 주소 (없으면 장소명) — 복사는 정보 탭 '장소' 줄에서
   document.getElementById("detailAddress").textContent = address || I18n.t("detail.noLocation");
-  document.getElementById("detailCopyBtn").hidden = !address;
+}
+
+// 모바일 정보 표 '장소' 값 = 누르면 주소 복사 단추 (PC pcPlaceCopyHtml 과 같은 아이콘)
+function detailPlaceCopyHtml(text) {
+  return (
+    '<button type="button" class="detail-place-copy" aria-label="' + escapeHtml(I18n.t("pcd.copyAria", { text: text })) + '"><span>' +
+    escapeHtml(text) + "</span>" +
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg></button>'
+  );
 }
 
 // 작은 지도 (카카오 StaticMap). 창이 표시된 뒤 호출해야 크기가 잡힘
@@ -1477,8 +1495,10 @@ document.getElementById("detailFavBtn").addEventListener("click", function () {
 document.getElementById("detailHeadFav").addEventListener("click", function () {
   if (detailEvent) toggleFavorite(detailEvent.id);
 });
-document.getElementById("detailCopyBtn").addEventListener("click", function () {
-  var text = document.getElementById("detailAddress").textContent;
+document.getElementById("detailRows").addEventListener("click", function (e) {
+  if (!e.target.closest(".detail-place-copy") || !detailEvent) return;
+  var text = extractAddress(detailEvent.info) || eventPlace(detailEvent) || "";
+  if (!text) return;
   copyText(text).then(
     function () {
       showToast(I18n.t("toast.addrCopied"));
