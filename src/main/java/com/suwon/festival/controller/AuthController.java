@@ -83,7 +83,8 @@ public class AuthController {
       HttpSession session) {
     rememberIntent(session, "google", link);
     // iOS 앱의 로그인 창에서 시작했으면 표시 (콜백에서 세션 대신 1회용 토큰을 앱으로 넘김)
-    if ("ios".equals(app) && AppLoginTicketService.isValidChallenge(challenge)) {
+    // 연동(?link=1)은 웹뷰 로그인 상태가 필요해 앱 로그인 창으로는 하지 않음 (연동 의도를 버리고 새 회원이 생기지 않게)
+    if ("ios".equals(app) && !"1".equals(link) && AppLoginTicketService.isValidChallenge(challenge)) {
       session.setAttribute(APP_CHALLENGE, challenge);
     } else {
       session.removeAttribute(APP_CHALLENGE);
@@ -196,10 +197,15 @@ public class AuthController {
   }
 
   // 앱 웹뷰가 여는 주소: 토큰이 맞으면 이 웹뷰에 로그인 (세션 + 로그인 유지 쿠키)
+  //   앱 웹뷰만 붙이는 헤더가 있어야 함: 다른 사이트 링크로는 헤더를 못 붙여서,
+  //   공격자가 자기 토큰 링크를 남에게 열게 해 자기 계정으로 로그인시키는 것(로그인 CSRF)을 막는다
+  static final String APP_HEADER = "X-Suwon-App";
+
   @GetMapping("/app-login")
   public ResponseEntity<Void> appLogin(@RequestParam(required = false) String token,
       @RequestParam(required = false) String verifier,
       HttpServletRequest request, HttpServletResponse response) {
+    if (!"ios".equals(request.getHeader(APP_HEADER))) return redirect("/login.html?error=state");
     Long memberId = appLoginTicketService.consume(token, verifier);
     if (memberId == null || !memberRepository.existsById(memberId)) return redirect("/login.html?error=state");
     HttpSession session = request.getSession(true);

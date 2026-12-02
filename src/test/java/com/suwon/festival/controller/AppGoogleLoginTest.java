@@ -74,7 +74,7 @@ class AppGoogleLoginTest {
   }
 
   private MockHttpServletResponse exchange(MockHttpSession webView, String token, String verifier) throws Exception {
-    return mockMvc.perform(get("/api/auth/app-login").session(webView)
+    return mockMvc.perform(get("/api/auth/app-login").session(webView).header("X-Suwon-App", "ios")
         .param("token", token).param("verifier", verifier)).andReturn().getResponse();
   }
 
@@ -133,6 +133,26 @@ class AppGoogleLoginTest {
         .param("code", "auth-code").param("state", state)).andReturn().getResponse();
     assertThat(res.getHeader("Location")).isEqualTo("/");
     assertThat(session.getAttribute("memberId")).isEqualTo(1L);
+  }
+
+  @Test
+  void withoutAppHeader_isRejected_andTokenStaysForApp() throws Exception {
+    // 다른 사이트 링크로 연 경우(로그인 CSRF) — 헤더가 없어 거절, 토큰은 그대로라 앱은 이어서 쓸 수 있음
+    String token = tokenFrom(appWindowLogin(new MockHttpSession(), "auth-code", false));
+    MockHttpSession victim = new MockHttpSession();
+    MockHttpServletResponse res = mockMvc.perform(get("/api/auth/app-login").session(victim)
+        .param("token", token).param("verifier", VERIFIER)).andReturn().getResponse();
+    assertThat(res.getHeader("Location")).isEqualTo("/login.html?error=state");
+    assertThat(victim.getAttribute("memberId")).isNull();
+    assertThat(exchange(new MockHttpSession(), token, VERIFIER).getHeader("Location")).isEqualTo("/");
+  }
+
+  @Test
+  void linkIntent_isNeverAppLogin() throws Exception {
+    MockHttpSession session = new MockHttpSession();
+    mockMvc.perform(get("/api/auth/google/login").param("app", "ios").param("link", "1")
+        .param("challenge", CHALLENGE).session(session));
+    assertThat(session.getAttribute("oauthAppChallenge:google")).isNull();
   }
 
   @Test
