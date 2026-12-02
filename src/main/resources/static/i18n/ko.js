@@ -76,6 +76,8 @@
   "landmark.kindFortress": "수원화성",
   "landmark.kindPalace": "화성행궁",
   "landmark.loadFail": "명소를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+  "landmark.list": "명소 목록", // 명소를 켜면 보이는 목록 칩 · 목록 창 제목 (landmark-map.js)
+  "landmark.listCount": "{n}곳",
   "chip.shop": "🍽 가게", // 메인 지도 가게 체크 칩 (shop-map.js)
   "shop.kindRestaurant": "식당",
   "shop.kindPub": "술집",
