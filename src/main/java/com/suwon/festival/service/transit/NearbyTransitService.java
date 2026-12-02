@@ -59,11 +59,20 @@ public class NearbyTransitService {
   private static final Pattern LEADING_NUMBER = Pattern.compile("^(\\d+)");
 
   // 정류장 하나 (같은 이름 합친 결과). distanceMeters = 가장 가까운 정류소 거리
-  public record BusStop(String name, int distanceMeters, int walkMinutes, List<String> routes) {
+  // latitude · longitude = 가장 가까운 정류소 좌표 (상세 작은 지도의 정류장 마커, 12/02)
+  public record BusStop(String name, int distanceMeters, int walkMinutes, List<String> routes,
+      Double latitude, Double longitude) {
+    public BusStop(String name, int distanceMeters, int walkMinutes, List<String> routes) {
+      this(name, distanceMeters, walkMinutes, routes, null, null);
+    }
   }
 
   // 역 하나. lines = 호선 (카카오 장소명 "수원역 1호선" → 1호선)
-  public record Subway(String name, List<String> lines, int distanceMeters) {
+  // latitude · longitude = 가장 가까운 출입 지점(카카오 장소) 좌표, 없으면 null
+  public record Subway(String name, List<String> lines, int distanceMeters, Double latitude, Double longitude) {
+    public Subway(String name, List<String> lines, int distanceMeters) {
+      this(name, lines, distanceMeters, null, null);
+    }
   }
 
   public record NearbyTransit(List<BusStop> busStops, List<Subway> subways, boolean subwayChecked) {
@@ -141,7 +150,9 @@ public class NearbyTransitService {
         for (Station s : g.stations.subList(0, Math.min(MAX_STATIONS_PER_STOP, g.stations.size()))) {
           for (Route r : gbis.findViaRoutes(s.stationId())) names.add(r.name());
         }
-        stops.add(new BusStop(g.name, g.distanceMeters(), walkMinutes(g.distanceMeters()), routeNames(names)));
+        Station nearest = g.stations.get(0);
+        stops.add(new BusStop(g.name, g.distanceMeters(), walkMinutes(g.distanceMeters()), routeNames(names),
+            coord(nearest.latitude()), coord(nearest.longitude())));
       }
       return new Cached<>(List.copyOf(stops), BUS_TTL);
     } catch (RuntimeException e) {
@@ -204,6 +215,11 @@ public class NearbyTransitService {
     return a.compareTo(b);
   }
 
+  // 경기도 응답에 좌표가 없으면 0 으로 읽힘 → null (마커만 빠짐)
+  static Double coord(double v) {
+    return v == 0 || !Double.isFinite(v) ? null : v;
+  }
+
   static int walkMinutes(int distanceMeters) {
     return Math.max(1, (int) Math.ceil(distanceMeters / (double) WALK_METERS_PER_MINUTE));
   }
@@ -224,6 +240,7 @@ public class NearbyTransitService {
   static List<Subway> groupSubways(List<SubwayPlace> places) {
     Map<String, List<String>> lines = new LinkedHashMap<>();
     Map<String, Integer> distance = new LinkedHashMap<>();
+    Map<String, SubwayPlace> nearest = new LinkedHashMap<>();
     List<SubwayPlace> sorted = new ArrayList<>(places);
     sorted.sort(Comparator.comparingInt(SubwayPlace::distanceMeters));
     for (SubwayPlace p : sorted) {
@@ -234,11 +251,13 @@ public class NearbyTransitService {
       List<String> l = lines.computeIfAbsent(name, k -> new ArrayList<>());
       if (!line.isEmpty() && !l.contains(line)) l.add(line);
       distance.putIfAbsent(name, p.distanceMeters());
+      nearest.putIfAbsent(name, p);
     }
     List<Subway> result = new ArrayList<>();
     for (Map.Entry<String, List<String>> e : lines.entrySet()) {
       if (result.size() == MAX_SUBWAYS) break;
-      result.add(new Subway(e.getKey(), List.copyOf(e.getValue()), distance.get(e.getKey())));
+      SubwayPlace p = nearest.get(e.getKey());
+      result.add(new Subway(e.getKey(), List.copyOf(e.getValue()), distance.get(e.getKey()), p.latitude(), p.longitude()));
     }
     return List.copyOf(result);
   }

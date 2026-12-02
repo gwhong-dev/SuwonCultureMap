@@ -44,13 +44,14 @@ class KakaoSubwayClientTest {
         .andRespond(withSuccess("""
             {"documents":[
               {"place_name":"수원역 수인분당선","distance":"950"},
-              {"place_name":"수원역 1호선","distance":"900"},
+              {"place_name":"수원역 1호선","distance":"900","x":"127.0001","y":"37.2656"},
               {"place_name":" ","distance":"10"}
             ],"meta":{"is_end":true}}
             """, MediaType.APPLICATION_JSON));
 
     assertThat(client.findAround(37.28188, 127.01439)).containsExactly(
-        new SubwayPlace("수원역 1호선", 900), new SubwayPlace("수원역 수인분당선", 950));
+        new SubwayPlace("수원역 1호선", 900, 37.2656, 127.0001), // x = 경도, y = 위도
+        new SubwayPlace("수원역 수인분당선", 950));
     server.verify();
   }
 

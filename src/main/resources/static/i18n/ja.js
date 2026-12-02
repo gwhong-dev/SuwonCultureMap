@@ -246,6 +246,8 @@
   "transit.stops": "近くのバス停",
   "transit.stations": "近くの駅",
   "transit.walk": "徒歩{n}分",
+  "transit.mapVenue": "会場",
+  "transit.mapStop": "{name} バス停",
   "transit.straight": "直線",
   "transit.moreBus": "バスをあと{n}件表示",
   "transit.note": "距離・徒歩時間は直線距離による目安です",
