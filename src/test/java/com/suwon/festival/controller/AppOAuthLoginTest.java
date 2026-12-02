@@ -9,7 +9,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -26,10 +27,10 @@ import com.suwon.festival.repository.MemberRepository;
 import com.suwon.festival.security.AppLoginTicketService;
 import com.suwon.festival.service.AuthService;
 
-// iOS 앱 구글 로그인: 로그인 창(별도 쿠키) → 1회용 토큰을 앱 주소로 → 앱 웹뷰가 토큰 + verifier 로 세션 받기
+// iOS 앱 구글 · 카카오 로그인: 로그인 창(별도 쿠키) → 1회용 토큰을 앱 주소로 → 앱 웹뷰가 토큰 + verifier 로 세션 받기
 @SpringBootTest
 @ActiveProfiles("test")
-class AppGoogleLoginTest {
+class AppOAuthLoginTest {
 
   private static final String VERIFIER = "app-secret-verifier-0123456789-abcdefghijklmnop";
   private static final String CHALLENGE = AppLoginTicketService.challengeOf(VERIFIER);
@@ -51,17 +52,18 @@ class AppGoogleLoginTest {
     Member member = mock(Member.class);
     when(member.getId()).thenReturn(1L);
     when(authService.googleLogin(anyString(), isNull())).thenReturn(member);
+    when(authService.kakaoLogin(anyString(), isNull())).thenReturn(member);
     when(memberRepository.existsById(anyLong())).thenReturn(true);
   }
 
   /** 앱 로그인 창 흐름: 시작 → 콜백. 콜백 응답을 돌려줌 */
-  private MockHttpServletResponse appWindowLogin(MockHttpSession authWindow, String code, boolean wrongState)
+  private MockHttpServletResponse appWindowLogin(String provider, MockHttpSession authWindow, String code, boolean wrongState)
       throws Exception {
-    MockHttpServletResponse start = mockMvc.perform(get("/api/auth/google/login")
+    MockHttpServletResponse start = mockMvc.perform(get("/api/auth/" + provider + "/login")
         .param("app", "ios").param("challenge", CHALLENGE).session(authWindow)).andReturn().getResponse();
     String state = UriComponentsBuilder.fromUriString(start.getHeader("Location")).build()
         .getQueryParams().getFirst("state");
-    var req = get("/api/auth/google/callback").session(authWindow)
+    var req = get("/api/auth/" + provider + "/callback").session(authWindow)
         .param("state", wrongState ? "attacker" : state);
     if (code != null) req = req.param("code", code);
     return mockMvc.perform(req).andReturn().getResponse();
@@ -78,10 +80,11 @@ class AppGoogleLoginTest {
         .param("token", token).param("verifier", verifier)).andReturn().getResponse();
   }
 
-  @Test
-  void appLogin_handsTokenToApp_thenWebViewGetsSession() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void appLogin_handsTokenToApp_thenWebViewGetsSession(String provider) throws Exception {
     MockHttpSession authWindow = new MockHttpSession();
-    String token = tokenFrom(appWindowLogin(authWindow, "auth-code", false));
+    String token = tokenFrom(appWindowLogin(provider, authWindow, "auth-code", false));
     assertThat(authWindow.getAttribute("memberId")).isNull(); // 로그인 창 쪽엔 세션을 만들지 않음
 
     MockHttpSession webView = new MockHttpSession();
@@ -90,9 +93,10 @@ class AppGoogleLoginTest {
     assertThat(webView.getAttribute("memberId")).isEqualTo(1L);
   }
 
-  @Test
-  void token_canBeUsedOnlyOnce() throws Exception {
-    String token = tokenFrom(appWindowLogin(new MockHttpSession(), "auth-code", false));
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void token_canBeUsedOnlyOnce(String provider) throws Exception {
+    String token = tokenFrom(appWindowLogin(provider, new MockHttpSession(), "auth-code", false));
     exchange(new MockHttpSession(), token, VERIFIER);
 
     MockHttpSession again = new MockHttpSession();
@@ -100,9 +104,10 @@ class AppGoogleLoginTest {
     assertThat(again.getAttribute("memberId")).isNull();
   }
 
-  @Test
-  void wrongVerifier_isRejected_andBurnsToken() throws Exception {
-    String token = tokenFrom(appWindowLogin(new MockHttpSession(), "auth-code", false));
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void wrongVerifier_isRejected_andBurnsToken(String provider) throws Exception {
+    String token = tokenFrom(appWindowLogin(provider, new MockHttpSession(), "auth-code", false));
     MockHttpSession attacker = new MockHttpSession();
     assertThat(exchange(attacker, token, "stolen-token-without-verifier").getHeader("Location"))
         .isEqualTo("/login.html?error=state");
@@ -112,33 +117,36 @@ class AppGoogleLoginTest {
         .isEqualTo("/login.html?error=state");
   }
 
-  @Test
-  void appWindow_errorsGoBackToApp() throws Exception {
-    assertThat(appWindowLogin(new MockHttpSession(), "auth-code", true).getHeader("Location"))
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void appWindow_errorsGoBackToApp(String provider) throws Exception {
+    assertThat(appWindowLogin(provider, new MockHttpSession(), "auth-code", true).getHeader("Location"))
         .isEqualTo("suwonbible://auth?error=state");
-    assertThat(appWindowLogin(new MockHttpSession(), null, false).getHeader("Location"))
+    assertThat(appWindowLogin(provider, new MockHttpSession(), null, false).getHeader("Location"))
         .isEqualTo("suwonbible://auth?error=cancelled");
   }
 
-  @Test
-  void webLogin_withoutApp_isUnchanged() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void webLogin_withoutApp_isUnchanged(String provider) throws Exception {
     // 같은 세션에서 앱 흐름을 시작했다가 일반 웹 로그인을 다시 시작하면 앱 표시는 지워짐
     MockHttpSession session = new MockHttpSession();
-    mockMvc.perform(get("/api/auth/google/login").param("app", "ios").param("challenge", CHALLENGE).session(session));
-    MockHttpServletResponse start = mockMvc.perform(get("/api/auth/google/login").session(session))
+    mockMvc.perform(get("/api/auth/" + provider + "/login").param("app", "ios").param("challenge", CHALLENGE).session(session));
+    MockHttpServletResponse start = mockMvc.perform(get("/api/auth/" + provider + "/login").session(session))
         .andReturn().getResponse();
     String state = UriComponentsBuilder.fromUriString(start.getHeader("Location")).build()
         .getQueryParams().getFirst("state");
-    MockHttpServletResponse res = mockMvc.perform(get("/api/auth/google/callback").session(session)
+    MockHttpServletResponse res = mockMvc.perform(get("/api/auth/" + provider + "/callback").session(session)
         .param("code", "auth-code").param("state", state)).andReturn().getResponse();
     assertThat(res.getHeader("Location")).isEqualTo("/");
     assertThat(session.getAttribute("memberId")).isEqualTo(1L);
   }
 
-  @Test
-  void withoutAppHeader_isRejected_andTokenStaysForApp() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void withoutAppHeader_isRejected_andTokenStaysForApp(String provider) throws Exception {
     // 다른 사이트 링크로 연 경우(로그인 CSRF) — 헤더가 없어 거절, 토큰은 그대로라 앱은 이어서 쓸 수 있음
-    String token = tokenFrom(appWindowLogin(new MockHttpSession(), "auth-code", false));
+    String token = tokenFrom(appWindowLogin(provider, new MockHttpSession(), "auth-code", false));
     MockHttpSession victim = new MockHttpSession();
     MockHttpServletResponse res = mockMvc.perform(get("/api/auth/app-login").session(victim)
         .param("token", token).param("verifier", VERIFIER)).andReturn().getResponse();
@@ -147,18 +155,20 @@ class AppGoogleLoginTest {
     assertThat(exchange(new MockHttpSession(), token, VERIFIER).getHeader("Location")).isEqualTo("/");
   }
 
-  @Test
-  void linkIntent_isNeverAppLogin() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void linkIntent_isNeverAppLogin(String provider) throws Exception {
     MockHttpSession session = new MockHttpSession();
-    mockMvc.perform(get("/api/auth/google/login").param("app", "ios").param("link", "1")
+    mockMvc.perform(get("/api/auth/" + provider + "/login").param("app", "ios").param("link", "1")
         .param("challenge", CHALLENGE).session(session));
-    assertThat(session.getAttribute("oauthAppChallenge:google")).isNull();
+    assertThat(session.getAttribute("oauthAppChallenge:" + provider)).isNull();
   }
 
-  @Test
-  void badChallenge_fallsBackToWebLogin() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"google", "kakao"})
+  void badChallenge_fallsBackToWebLogin(String provider) throws Exception {
     MockHttpSession session = new MockHttpSession();
-    mockMvc.perform(get("/api/auth/google/login").param("app", "ios").param("challenge", "short").session(session));
-    assertThat(session.getAttribute("oauthAppChallenge:google")).isNull();
+    mockMvc.perform(get("/api/auth/" + provider + "/login").param("app", "ios").param("challenge", "short").session(session));
+    assertThat(session.getAttribute("oauthAppChallenge:" + provider)).isNull();
   }
 }
