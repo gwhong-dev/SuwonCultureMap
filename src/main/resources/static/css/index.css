@@ -5311,6 +5311,31 @@ body {
   white-space: pre-line;
 }
 
+/* ===== 가게 (12/02 결정, shop-map.js) — 창은 명소 창(.lm-*) 모양을 같이 씀 ===== */
+#shopModal[hidden],
+#shopPosts[hidden] {
+  display: none;
+}
+.shop-posts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0 0 16px;
+}
+.shop-post {
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface);
+}
+.shop-post img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ===== 행사 알림 (앱 안에서만, event-alert.js) ===== */
 /* 상세 단추 줄: 캘린더 25% · 알림 75%, 원문 보기는 다음 줄 */
 .modal-actions.has-alert #modalCalBtn {
