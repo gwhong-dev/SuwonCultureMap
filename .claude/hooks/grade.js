@@ -64,4 +64,13 @@ function ghBinary() {
   return candidates.find((p) => fs.existsSync(p)) || "gh";
 }
 
-module.exports = { isLPath, lPaths, parseMergeCommand, ghBinary };
+// 머지 전에 사용자 "머지" 승인이 필요한 경로 (12/2 — DB 마이그레이션만, CLAUDE.md 2번)
+const APPROVAL_PATTERNS = [/^src\/main\/resources\/db\/migration\//];
+
+function approvalPaths(paths) {
+  return paths
+    .map((p) => String(p).replace(/\\/g, "/").replace(/^\.\//, ""))
+    .filter((p) => APPROVAL_PATTERNS.some((re) => re.test(p)));
+}
+
+module.exports = { isLPath, lPaths, approvalPaths, parseMergeCommand, ghBinary };
