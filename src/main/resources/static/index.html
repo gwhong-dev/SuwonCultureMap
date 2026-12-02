@@ -472,6 +472,22 @@
       <button id="toastAction" type="button" hidden></button>
     </div>
 
+    <!-- 행사 알림 고르기 (앱 안에서만, event-alert.js) -->
+    <div id="alertSheet" class="alert-overlay" hidden>
+      <section class="alert-card" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+        <button id="alertClose" type="button" class="alert-close" aria-label="닫기" data-i18n-attr="aria-label:common.close">✕</button>
+        <h2 id="alertTitle" class="alert-title" data-i18n="alert.title">언제 알려 드릴까요?</h2>
+        <p id="alertCurrent" class="alert-current"></p>
+        <div id="alertOptions" class="alert-options"></div>
+        <div class="alert-custom">
+          <label for="alertCustom" data-i18n="alert.custom">직접 정하기</label>
+          <input id="alertCustom" type="datetime-local" />
+          <button id="alertCustomSave" type="button" class="alert-save" data-i18n="alert.save">이 시각에 알림</button>
+        </div>
+        <button id="alertOff" type="button" class="alert-off" hidden data-i18n="alert.off">알림 끄기</button>
+      </section>
+    </div>
+
     <!-- ===== 상세정보 큰 팝업창 ===== -->
     <!-- 명소 상세 창 (11/13 결정 ②): 지도의 명소 마커를 누르면 열림. 행사 상세와 따로 (landmark-map.js openLandmarkModal) -->
     <div id="landmarkModal" class="lm-overlay" hidden>
@@ -538,6 +554,8 @@
           <div class="modal-actions">
             <button id="modalFavoriteBtn" class="favorite-btn" data-i18n="detail.favOff">☆ 즐겨찾기</button>
             <a id="modalCalBtn" class="modal-link-btn" href="#" data-i18n="detail.calendar">📅 캘린더</a>
+            <!-- 앱 안에서만 보이는 행사 알림 (event-alert.js). 보이면 캘린더 25% · 알림 75% -->
+            <button id="modalAlertBtn" type="button" class="modal-link-btn alert-btn" hidden data-i18n="alert.button">🔔 알림</button>
             <a id="modalLinkBtn" class="modal-link-btn" href="#" target="_blank" rel="noopener" data-i18n="detail.viewSource">원문 보기 →</a>
           </div>
           <!-- 모바일 전용: 소개(3줄 + 더보기) · 위치(작은 지도 + 주소) -->
@@ -600,6 +618,7 @@
     <script src="/calendar-strip.js"></script>
     <script src="/lang-picker.js"></script>
     <script src="/landmark-map.js"></script>
+    <script src="/event-alert.js"></script>
     <script src="/js/index.js"></script>
   </body>
 </html>

@@ -272,6 +272,7 @@ kakao.maps.load(function () {
   map = new kakao.maps.Map(mapContainer, mapOption);
   setupPcZoom();
   setupLandmarkModal(); // landmark-map.js
+  setupAlertSheet(); // event-alert.js (앱 안에서만)
 
   // 지도 빈 곳을 눌러도 하단 카드 줄은 그대로 (PC 11/11 · 모바일 P3 — 지도 탭이면 카드 줄이 늘 떠 있음)
   guardMapDragFromTopbar();
@@ -1273,6 +1274,7 @@ function openDetailModal(event, pager) {
     calBtn.style.display = "none";
   }
   icsAltLink.hidden = !event.startDate || isAppleMobile;
+  renderAlertButton(event); // event-alert.js: 앱 안 · 하루 행사만
 
   updateFavoriteButton(event.id);
 
