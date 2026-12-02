@@ -152,6 +152,42 @@ class AuthCallbackStateTest {
     assertThat(session.getAttribute("memberId")).isEqualTo(1L);
   }
 
+  @Test
+  void loginWhileRestoredSession_doesNotLinkToPreviousMember() throws Exception {
+    // 공용 기기: 앞사람(7번) 세션이 로그인 유지로 되살아난 상태에서 다른 사람이 "로그인" → 연동이 아닌 일반 로그인
+    MockHttpSession session = new MockHttpSession();
+    session.setAttribute("memberId", 7L);
+    String state = startLogin("kakao", session, null);
+    callback("kakao", session, "auth-code", state);
+    verify(authService).kakaoLogin("auth-code", null);
+    assertThat(session.getAttribute("memberId")).isEqualTo(1L);
+  }
+
+  @Test
+  void linkFromMypage_passesCurrentMember() throws Exception {
+    MockHttpSession session = new MockHttpSession();
+    session.setAttribute("memberId", 7L);
+    String state = startLogin("google", session, "1");
+    callback("google", session, "auth-code", state);
+    verify(authService).googleLogin("auth-code", 7L);
+  }
+
+  @Test
+  void linkParamWithoutLogin_isPlainLogin() throws Exception {
+    MockHttpSession session = new MockHttpSession();
+    String state = startLogin("naver", session, "1");
+    callback("naver", session, "auth-code", state);
+    verify(authService).naverLogin("auth-code", state, null);
+  }
+
+  private String startLogin(String provider, MockHttpSession session, String link) throws Exception {
+    var req = get("/api/auth/" + provider + "/login").session(session);
+    if (link != null) req = req.param("link", link);
+    String location = mockMvc.perform(req).andReturn().getResponse().getHeader("Location");
+    return org.springframework.web.util.UriComponentsBuilder.fromUriString(location).build()
+        .getQueryParams().getFirst("state");
+  }
+
   private void verifyNoLogin() {
     verify(authService, never()).kakaoLogin(anyString(), any());
     verify(authService, never()).googleLogin(anyString(), any());

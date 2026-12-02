@@ -15,8 +15,10 @@ import com.suwon.festival.repository.MemberRepository;
 import com.suwon.festival.security.OAuthStateManager;
 import com.suwon.festival.service.AuthService;
 import com.suwon.festival.service.MemberService;
+import com.suwon.festival.service.RememberLoginService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
@@ -33,11 +35,14 @@ import org.springframework.http.ResponseEntity;
 @RequiredArgsConstructor
 public class AuthController {
 
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AuthController.class);
+
   private final AuthService authService;
   private final LoginMethodRepository loginMethodRepository;
   private final MemberRepository memberRepository;
   private final OAuthStateManager stateManager;
   private final MemberService memberService;
+  private final RememberLoginService rememberLoginService;
 
   // ===== 소셜 로그인 설정값 (프로필별 properties에서 주입) =====
   @Value("${kakao.rest-api-key}")
@@ -59,7 +64,8 @@ public class AuthController {
   //   → 서버가 현재 환경(dev/prod)에 맞는 인증 주소를 만들어 이동시킴
   //   → HTML에 localhost·client_id를 하드코딩하지 않아도 됨
   @GetMapping("/kakao/login")
-  public ResponseEntity<Void> kakaoLogin(HttpSession session) {
+  public ResponseEntity<Void> kakaoLogin(@RequestParam(required = false) String link, HttpSession session) {
+    rememberIntent(session, "kakao", link);
     String url = UriComponentsBuilder.fromUriString("https://kauth.kakao.com/oauth/authorize")
         .queryParam("client_id", kakaoClientId)
         .queryParam("redirect_uri", kakaoRedirectUri)
@@ -70,7 +76,8 @@ public class AuthController {
   }
 
   @GetMapping("/google/login")
-  public ResponseEntity<Void> googleLogin(HttpSession session) {
+  public ResponseEntity<Void> googleLogin(@RequestParam(required = false) String link, HttpSession session) {
+    rememberIntent(session, "google", link);
     String url = UriComponentsBuilder.fromUriString("https://accounts.google.com/o/oauth2/v2/auth")
         .queryParam("client_id", googleClientId)
         .queryParam("redirect_uri", googleRedirectUri)
@@ -82,7 +89,8 @@ public class AuthController {
   }
 
   @GetMapping("/naver/login")
-  public ResponseEntity<Void> naverLogin(HttpSession session) {
+  public ResponseEntity<Void> naverLogin(@RequestParam(required = false) String link, HttpSession session) {
+    rememberIntent(session, "naver", link);
     String url = UriComponentsBuilder.fromUriString("https://nid.naver.com/oauth2.0/authorize")
         .queryParam("response_type", "code")
         .queryParam("client_id", naverClientId)
@@ -97,13 +105,14 @@ public class AuthController {
   @GetMapping("/kakao/callback")
   public ResponseEntity<Void> kakaoCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
-      HttpServletRequest request) {
+      HttpServletRequest request, HttpServletResponse response) {
     ResponseEntity<Void> rejected = rejectIfInvalid("kakao", code, state, session);
     if (rejected != null) return rejected;
-    Long currentMemberId = (Long) session.getAttribute("memberId"); // 로그인 상태면 연동, 아니면 신규/일반 로그인
+    Long currentMemberId = linkTarget("kakao", session); // 마이페이지 "연동하기"면 지금 회원에 붙임, 아니면 신규/일반 로그인
     Member member = authService.kakaoLogin(code, currentMemberId);
     request.changeSessionId(); // 로그인 성공 시 세션 ID 교체 (세션 고정 공격 방지, 저장된 값은 유지)
     session.setAttribute("memberId", member.getId());
+    remember(member.getId(), request, response);
     return redirect("/");
   }
 
@@ -111,13 +120,14 @@ public class AuthController {
   @GetMapping("/google/callback")
   public ResponseEntity<Void> googleCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
-      HttpServletRequest request) {
+      HttpServletRequest request, HttpServletResponse response) {
     ResponseEntity<Void> rejected = rejectIfInvalid("google", code, state, session);
     if (rejected != null) return rejected;
-    Long currentMemberId = (Long) session.getAttribute("memberId");
+    Long currentMemberId = linkTarget("google", session);
     Member member = authService.googleLogin(code, currentMemberId);
     request.changeSessionId(); // 로그인 성공 시 세션 ID 교체 (세션 고정 공격 방지, 저장된 값은 유지)
     session.setAttribute("memberId", member.getId());
+    remember(member.getId(), request, response);
     return redirect("/");
   }
 
@@ -125,13 +135,14 @@ public class AuthController {
   @GetMapping("/naver/callback")
   public ResponseEntity<Void> naverCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
-      HttpServletRequest request) {
+      HttpServletRequest request, HttpServletResponse response) {
     ResponseEntity<Void> rejected = rejectIfInvalid("naver", code, state, session);
     if (rejected != null) return rejected;
-    Long currentMemberId = (Long) session.getAttribute("memberId");
+    Long currentMemberId = linkTarget("naver", session);
     Member member = authService.naverLogin(code, state, currentMemberId);
     request.changeSessionId(); // 로그인 성공 시 세션 ID 교체 (세션 고정 공격 방지, 저장된 값은 유지)
     session.setAttribute("memberId", member.getId());
+    remember(member.getId(), request, response);
     return redirect("/");
   }
 
@@ -147,15 +158,41 @@ public class AuthController {
     return null;
   }
 
+  // ===== 로그인 vs 계정 연동 구분 =====
+  //   로그인 유지 쿠키로 세션이 되살아난 기기(공용 PC 등)에서 다른 사람이 "로그인"을 누르면
+  //   그 사람 소셜 계정이 앞사람 계정에 붙지 않도록, 연동은 마이페이지가 ?link=1 로 시작했을 때만 한다
+  private static final String LINK_INTENT = "oauthLink:";
+
+  private void rememberIntent(HttpSession session, String provider, String link) {
+    boolean linking = "1".equals(link) && session.getAttribute("memberId") != null;
+    session.setAttribute(LINK_INTENT + provider, linking);
+  }
+
+  private Long linkTarget(String provider, HttpSession session) {
+    Object linking = session.getAttribute(LINK_INTENT + provider);
+    session.removeAttribute(LINK_INTENT + provider);
+    return Boolean.TRUE.equals(linking) ? (Long) session.getAttribute("memberId") : null;
+  }
+
+  // 30일 로그인 유지 쿠키. 실패해도(DB 잠깐 오류) 이번 로그인은 세션으로 그대로 진행
+  private void remember(Long memberId, HttpServletRequest request, HttpServletResponse response) {
+    try {
+      rememberLoginService.issue(memberId, request, response);
+    } catch (RuntimeException e) {
+      log.warn("로그인 유지 쿠키 발급 실패: {}", e.toString());
+    }
+  }
+
   private ResponseEntity<Void> redirect(String path) {
     return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(path)).build();
   }
 
   @GetMapping(value = "/me", produces = "application/json")
-  public Map<String, Object> me(HttpSession session) {
+  public Map<String, Object> me(HttpSession session, HttpServletRequest request, HttpServletResponse response) {
     Long memberId = (Long) session.getAttribute("memberId");
     // 다른 브라우저에서 탈퇴한 회원의 세션이 남아 있으면 로그아웃 상태로 정리
     if (memberId != null && !memberRepository.existsById(memberId)) {
+      rememberLoginService.revoke(request, response);
       session.invalidate();
       memberId = null;
     }
@@ -180,7 +217,8 @@ public class AuthController {
   }
 
   @PostMapping("/logout")
-  public String logout(HttpSession session) {
+  public String logout(HttpSession session, HttpServletRequest request, HttpServletResponse response) {
+    rememberLoginService.revoke(request, response); // 이 기기의 로그인 유지도 끝냄 (다른 기기는 그대로)
     session.invalidate();
     return "로그아웃 완료";
   }

@@ -7,19 +7,19 @@ var PROVIDERS = [
     key: "kakao",
     label: I18n.t("provider.kakao"),
     authUrl:
-      "/api/auth/kakao/login",
+      "/api/auth/kakao/login?link=1", // link=1: 지금 회원에 연동 (없으면 서버가 일반 로그인으로 처리)
   },
   {
     key: "google",
     label: I18n.t("provider.google"),
     authUrl:
-      "/api/auth/google/login",
+      "/api/auth/google/login?link=1", // link=1: 지금 회원에 연동 (없으면 서버가 일반 로그인으로 처리)
   },
   {
     key: "naver",
     label: I18n.t("provider.naver"),
     authUrl:
-      "/api/auth/naver/login",
+      "/api/auth/naver/login?link=1", // link=1: 지금 회원에 연동 (없으면 서버가 일반 로그인으로 처리)
   },
 ];
 

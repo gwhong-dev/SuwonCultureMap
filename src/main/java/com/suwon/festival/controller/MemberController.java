@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.suwon.festival.service.KakaoAuthService;
 import com.suwon.festival.service.MemberService;
+import com.suwon.festival.service.RememberLoginService;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
@@ -22,11 +24,13 @@ import lombok.RequiredArgsConstructor;
 public class MemberController {
     private final MemberService memberService;
     private final KakaoAuthService kakaoAuthService;
+    private final RememberLoginService rememberLoginService;
 
     @DeleteMapping("/me")
-    public String withdraw(HttpSession session) {
+    public String withdraw(HttpSession session, HttpServletResponse response) {
         Long memberId = loggedInMemberId(session);
-        List<String> kakaoUserIds = memberService.withdraw(memberId); // 여기서 커밋됨
+        List<String> kakaoUserIds = memberService.withdraw(memberId); // 여기서 커밋됨 (로그인 유지 토큰도 삭제)
+        rememberLoginService.clearCookie(response);
         try {
             session.invalidate();
         } catch (IllegalStateException alreadyInvalid) {

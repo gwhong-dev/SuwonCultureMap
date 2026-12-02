@@ -113,6 +113,7 @@ class OpenInViewOffApiTest {
   @AfterEach
   void cleanUp() {
     jdbc.update("DELETE FROM favorite");
+    jdbc.update("DELETE FROM login_token"); // V12 로그인 유지 (로그인 콜백 시험이 남김)
     jdbc.update("DELETE FROM login_method");
     jdbc.update("DELETE FROM member");
     jdbc.update("DELETE FROM instagram_block");
@@ -212,6 +213,7 @@ class OpenInViewOffApiTest {
     when(naverAuthService.getUserInfo("token")).thenReturn(naverUser);
     MockHttpSession session = withState("naver");
     session.setAttribute("memberId", member.getId()); // 마이페이지에서 "연동하기" (세션 회원 → LoginMethod 추가)
+    session.setAttribute("oauthLink:naver", true); // 마이페이지가 /api/auth/naver/login?link=1 로 시작한 것
 
     mvc.perform(get("/api/auth/naver/callback").session(session).param("code", "code").param("state", "s"))
         .andExpect(status().isFound());
