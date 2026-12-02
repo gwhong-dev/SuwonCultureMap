@@ -32,3 +32,17 @@ test("종류 → 번역 키", () => {
   assert.strictEqual(landmarkKindKey("화성행궁"), "landmark.kindPalace");
   assert.strictEqual(landmarkKindKey("기타"), null);
 });
+
+test("명소 목록 순서: 수원화성 → 화성행궁 → 그 밖, 같은 종류는 이름 가나다순 (원본은 그대로)", () => {
+  const { landmarkListOrder } = require("../../main/resources/static/landmark-map.js");
+  const list = [
+    { name: "유여택", kind: "화성행궁" },
+    { name: "팔달문", kind: "수원화성" },
+    { name: "기타", kind: "그 밖" },
+    { name: "장안문", kind: "수원화성" },
+    { name: "봉수당", kind: "화성행궁" },
+  ];
+  assert.deepStrictEqual(landmarkListOrder(list).map((l) => l.name), ["장안문", "팔달문", "봉수당", "유여택", "기타"]);
+  assert.strictEqual(list[0].name, "유여택");
+  assert.deepStrictEqual(landmarkListOrder(null), []);
+});

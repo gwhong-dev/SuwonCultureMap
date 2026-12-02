@@ -1978,6 +1978,7 @@ function renderCategoryChips() {
   chips.appendChild(buildLandmarkChip(map, function (text) {
     showToast(text);
   }));
+  chips.appendChild(buildLandmarkListChip(map)); // 명소를 켰을 때만 보이는 '명소 목록' (12/02)
 
   // '가게' 체크 칩 (기본 꺼짐): 켜면 등록된 가게를 마커로, 누르면 인스타 게시물 사진 + 원문 링크 (shop-map.js, 12/02 결정)
   chips.appendChild(buildShopChip(map, function (text) {
@@ -1994,7 +1995,7 @@ function updateChipActive() {
   document
     .querySelectorAll("#categoryChips .chip")
     .forEach(function (chip) {
-      if (chip.id === "landmarkChip" || chip.id === "shopChip") return; // 명소 칩은 필터가 아니라 따로 켜고 끔 (landmark-map.js)
+      if (chip.id === "landmarkChip" || chip.id === "landmarkListChip" || chip.id === "shopChip") return; // 명소 칩은 필터가 아니라 따로 켜고 끔 (landmark-map.js)
       var active = chip.dataset.value === "__free"
           ? freeOnly
           : chip.id === "categoryChip"

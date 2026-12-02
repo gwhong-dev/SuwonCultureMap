@@ -506,6 +506,23 @@
       </section>
     </div>
 
+    <!-- 명소 목록 (12/02): '명소' 를 켜면 보이는 '명소 목록' 칩 → 아래에서 올라오는 창 (landmark-map.js openLandmarkSheet) -->
+    <div id="landmarkSheet" class="lm-sheet-overlay" hidden>
+      <section class="lm-sheet" role="dialog" aria-modal="true" aria-labelledby="landmarkSheetTitle" aria-describedby="landmarkSheetCount">
+        <span class="lm-sheet-handle" aria-hidden="true"></span>
+        <div class="lm-sheet-head">
+          <div class="lm-sheet-titles">
+            <h2 id="landmarkSheetTitle" data-i18n="landmark.list">명소 목록</h2>
+            <p id="landmarkSheetCount" class="lm-sheet-count"></p>
+          </div>
+          <button id="landmarkSheetClose" type="button" class="icon-btn" aria-label="닫기" data-i18n-attr="aria-label:common.close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <ul id="landmarkSheetList" class="lm-list"></ul>
+      </section>
+    </div>
+
     <!-- 가게 창 (12/02 결정): 지도의 가게 마커를 누르면 열림. 최근 인스타 게시물 사진 + 원문 링크 (shop-map.js openShopModal) -->
     <div id="shopModal" class="lm-overlay" hidden>
       <section class="lm-card" role="dialog" aria-modal="true" aria-labelledby="shopTitle">

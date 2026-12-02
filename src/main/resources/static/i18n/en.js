@@ -73,6 +73,8 @@
   "landmark.kindFortress": "Suwon Hwaseong Fortress",
   "landmark.kindPalace": "Hwaseong Haenggung Palace",
   "landmark.loadFail": "Could not load landmarks. Please try again shortly.",
+  "landmark.list": "Landmark list", // 명소를 켜면 보이는 목록 칩 · 목록 창 제목 (landmark-map.js)
+  "landmark.listCount": "{n} places",
   "chip.shop": "🍽 Shops", // 메인 지도 가게 체크 칩 (shop-map.js)
   "shop.kindRestaurant": "Restaurant",
   "shop.kindPub": "Pub",

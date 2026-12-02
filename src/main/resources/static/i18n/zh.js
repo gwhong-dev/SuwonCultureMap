@@ -73,6 +73,8 @@
   "landmark.kindFortress": "水原华城",
   "landmark.kindPalace": "华城行宫",
   "landmark.loadFail": "无法加载名胜，请稍后再试。",
+  "landmark.list": "名胜列表", // 명소를 켜면 보이는 목록 칩 · 목록 창 제목 (landmark-map.js)
+  "landmark.listCount": "{n}处",
   "chip.shop": "🍽 店铺", // 메인 지도 가게 체크 칩 (shop-map.js)
   "shop.kindRestaurant": "餐厅",
   "shop.kindPub": "酒吧",
