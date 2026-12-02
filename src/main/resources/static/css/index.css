@@ -3773,12 +3773,57 @@ body {
   .now-track {
     scroll-snap-type: x mandatory;
   }
-  .now-card {
+  /* 카드 + 오른쪽 위 찜 박스를 묶는 칸 (카드 폭 · 넘김 멈춤은 이 칸이 맡음) */
+  .home-card-box {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .home-card-box > .home-card {
+    flex: 1 1 auto;
+  }
+  .now-box {
     flex: 0 0 200px;
     scroll-snap-stop: always;
   }
-  .month-card {
+  .month-box {
     flex: 0 0 110px;
+  }
+  /* 불러오는 동안 회색 카드 (칸 없이 바로 줄에 놓임) */
+  .now-track > .now-card {
+    flex: 0 0 200px;
+  }
+  /* 사진 오른쪽 위 네모 찜 박스 (12/02 요청 3번): 보이는 네모 32px, 눌리는 곳 44px */
+  .home-fav {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .home-fav-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: rgba(28, 27, 26, 0.55);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .home-fav.active .home-fav-box {
+    background: var(--accent);
   }
   .poster-img {
     position: relative;

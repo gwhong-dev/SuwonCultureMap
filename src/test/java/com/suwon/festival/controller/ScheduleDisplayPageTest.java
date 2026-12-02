@@ -346,8 +346,8 @@ class ScheduleDisplayPageTest {
     assertThat(js).contains("watchSearchComposition(pcSearchInput, setMapSearchComposing, filterMarkers);");
     assertThat(js).contains("searchViewComposing = !!e.isComposing;", "mapSearchComposing = !!e.isComposing;");
     assertThat(js).doesNotContain("item.event.title.includes(keyword)");
-    // 엔터 → 결과(07): 홈과 같은 행사 행 + ♡, 찜이 바뀌면 filterMarkers 끝에서 ♡ 표시를 맞춤
-    assertThat(js).contains("searchMode = \"results\"", "eventRowHtml(event) +", "updateSearchFavs();\n  updateFavAlertDot();\n}");
+    // 엔터 → 결과(07): 홈과 같은 행사 행 + ♡, 찜이 바뀌면 filterMarkers 끝에서 ♡ 표시를 맞춤 (검색 결과 · 홈 카드 네모 박스)
+    assertThat(js).contains("searchMode = \"results\"", "eventRowHtml(event) +", "updateSearchFavs();\n  updateHomeFavs();\n  updateFavAlertDot();\n}");
   }
 
   @Test
