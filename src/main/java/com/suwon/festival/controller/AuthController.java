@@ -66,8 +66,11 @@ public class AuthController {
   //   → 서버가 현재 환경(dev/prod)에 맞는 인증 주소를 만들어 이동시킴
   //   → HTML에 localhost·client_id를 하드코딩하지 않아도 됨
   @GetMapping("/kakao/login")
-  public ResponseEntity<Void> kakaoLogin(@RequestParam(required = false) String link, HttpSession session) {
+  public ResponseEntity<Void> kakaoLogin(@RequestParam(required = false) String link,
+      @RequestParam(required = false) String app, @RequestParam(required = false) String challenge,
+      HttpSession session) {
     rememberIntent(session, "kakao", link);
+    rememberAppChallenge(session, "kakao", app, link, challenge); // 카카오도 앱 웹뷰 밖(사파리)으로 새는 일이 있어 구글과 같은 흐름
     String url = UriComponentsBuilder.fromUriString("https://kauth.kakao.com/oauth/authorize")
         .queryParam("client_id", kakaoClientId)
         .queryParam("redirect_uri", kakaoRedirectUri)
@@ -82,13 +85,7 @@ public class AuthController {
       @RequestParam(required = false) String app, @RequestParam(required = false) String challenge,
       HttpSession session) {
     rememberIntent(session, "google", link);
-    // iOS 앱의 로그인 창에서 시작했으면 표시 (콜백에서 세션 대신 1회용 토큰을 앱으로 넘김)
-    // 연동(?link=1)은 웹뷰 로그인 상태가 필요해 앱 로그인 창으로는 하지 않음 (연동 의도를 버리고 새 회원이 생기지 않게)
-    if ("ios".equals(app) && !"1".equals(link) && AppLoginTicketService.isValidChallenge(challenge)) {
-      session.setAttribute(APP_CHALLENGE, challenge);
-    } else {
-      session.removeAttribute(APP_CHALLENGE);
-    }
+    rememberAppChallenge(session, "google", app, link, challenge);
     String url = UriComponentsBuilder.fromUriString("https://accounts.google.com/o/oauth2/v2/auth")
         .queryParam("client_id", googleClientId)
         .queryParam("redirect_uri", googleRedirectUri)
@@ -117,6 +114,8 @@ public class AuthController {
   public ResponseEntity<Void> kakaoCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
       HttpServletRequest request, HttpServletResponse response) {
+    String appChallenge = (String) session.getAttribute(APP_CHALLENGE + "kakao");
+    if (appChallenge != null) return appCallback("kakao", code, state, appChallenge, session);
     ResponseEntity<Void> rejected = rejectIfInvalid("kakao", code, state, session);
     if (rejected != null) return rejected;
     Long currentMemberId = linkTarget("kakao", session); // 마이페이지 "연동하기"면 지금 회원에 붙임, 아니면 신규/일반 로그인
@@ -132,8 +131,8 @@ public class AuthController {
   public ResponseEntity<Void> googleCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
       HttpServletRequest request, HttpServletResponse response) {
-    String appChallenge = (String) session.getAttribute(APP_CHALLENGE);
-    if (appChallenge != null) return googleAppCallback(code, state, appChallenge, session);
+    String appChallenge = (String) session.getAttribute(APP_CHALLENGE + "google");
+    if (appChallenge != null) return appCallback("google", code, state, appChallenge, session);
     ResponseEntity<Void> rejected = rejectIfInvalid("google", code, state, session);
     if (rejected != null) return rejected;
     Long currentMemberId = linkTarget("google", session);
@@ -171,25 +170,38 @@ public class AuthController {
     return null;
   }
 
-  // ===== iOS 앱 구글 로그인 =====
-  //   구글은 웹뷰 안 로그인을 막아서(disallowed_useragent) 앱은 iOS 로그인 창으로 구글에 간다.
-  //   그 창은 앱 웹뷰와 쿠키가 따로라 → 성공하면 1회용 토큰을 앱 주소로 넘기고,
+  // ===== iOS 앱 로그인 (구글 · 카카오) =====
+  //   구글은 웹뷰 안 로그인을 막고(disallowed_useragent), 카카오는 카카오톡 · 사파리로 새는 일이 있어
+  //   앱은 iOS 로그인 창으로 간다. 그 창은 앱 웹뷰와 쿠키가 따로라 → 성공하면 1회용 토큰을 앱 주소로 넘기고,
   //   앱 웹뷰가 /app-login 에서 토큰 + verifier 를 내면 웹뷰 쪽에 세션 · 로그인 유지 쿠키를 만든다
-  private static final String APP_CHALLENGE = "oauthAppChallenge:google";
+  private static final String APP_CHALLENGE = "oauthAppChallenge:"; // + 제공자
   static final String APP_CALLBACK = "suwonbible://auth";
 
-  private ResponseEntity<Void> googleAppCallback(String code, String state, String challenge, HttpSession session) {
-    session.removeAttribute(APP_CHALLENGE);
-    session.removeAttribute(LINK_INTENT + "google"); // 앱 로그인 창은 연동 없이 로그인만
-    boolean stateOk = stateManager.verify(session, "google", state);
+  // iOS 앱의 로그인 창에서 시작했으면 표시 (콜백에서 세션 대신 1회용 토큰을 앱으로 넘김)
+  // 연동(?link=1)은 웹뷰 로그인 상태가 필요해 앱 로그인 창으로는 하지 않음 (연동 의도를 버리고 새 회원이 생기지 않게)
+  private void rememberAppChallenge(HttpSession session, String provider, String app, String link, String challenge) {
+    if ("ios".equals(app) && !"1".equals(link) && AppLoginTicketService.isValidChallenge(challenge)) {
+      session.setAttribute(APP_CHALLENGE + provider, challenge);
+    } else {
+      session.removeAttribute(APP_CHALLENGE + provider);
+    }
+  }
+
+  private ResponseEntity<Void> appCallback(String provider, String code, String state, String challenge,
+      HttpSession session) {
+    session.removeAttribute(APP_CHALLENGE + provider);
+    session.removeAttribute(LINK_INTENT + provider); // 앱 로그인 창은 연동 없이 로그인만
+    boolean stateOk = stateManager.verify(session, provider, state);
     if (!stateOk) return redirect(APP_CALLBACK + "?error=state");
     if (code == null || code.isBlank()) return redirect(APP_CALLBACK + "?error=cancelled");
     String token;
     try {
-      Member member = authService.googleLogin(code, null);
+      Member member = "kakao".equals(provider)
+          ? authService.kakaoLogin(code, null)
+          : authService.googleLogin(code, null);
       token = appLoginTicketService.issue(member.getId(), challenge);
     } catch (RuntimeException e) {
-      log.warn("앱 구글 로그인 실패: {}", e.toString());
+      log.warn("앱 {} 로그인 실패: {}", provider, e.toString());
       return redirect(APP_CALLBACK + "?error=failed");
     }
     if (token == null) return redirect(APP_CALLBACK + "?error=failed");
