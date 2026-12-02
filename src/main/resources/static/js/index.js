@@ -271,6 +271,7 @@ kakao.maps.load(function () {
   };
   map = new kakao.maps.Map(mapContainer, mapOption);
   setupPcZoom();
+  setupLandmarkModal(); // landmark-map.js
 
   // 지도 빈 곳을 눌러도 하단 카드 줄은 그대로 (PC 11/11 · 모바일 P3 — 지도 탭이면 카드 줄이 늘 떠 있음)
   guardMapDragFromTopbar();
@@ -1959,6 +1960,11 @@ function renderCategoryChips() {
   });
   chips.appendChild(freeChip);
 
+  // '명소' 체크 칩 (기본 꺼짐): 켜면 수원화성 · 화성행궁 시설물을 둥근 네모 마커로 (landmark-map.js, 11/13 결정 ②)
+  chips.appendChild(buildLandmarkChip(map, function (text) {
+    showToast(text);
+  }));
+
   // '지난 행사' 칩은 없앰 (11/13 P2): 지난 행사는 달력에서 지난 날짜를 골라 그날 열린 행사로 봄
 
   updateChipActive();
@@ -1969,6 +1975,7 @@ function updateChipActive() {
   document
     .querySelectorAll("#categoryChips .chip")
     .forEach(function (chip) {
+      if (chip.id === "landmarkChip") return; // 명소 칩은 필터가 아니라 따로 켜고 끔 (landmark-map.js)
       var active = chip.dataset.value === "__free"
           ? freeOnly
           : chip.id === "categoryChip"

@@ -68,6 +68,11 @@
   "chip.favOnly": "Saved only", // PC 분류 펼침 목록 마지막 줄 (R5 A4)
   "chip.categoryList": "Choose a category", // PC 분류 펼침 목록 이름
   "chip.free": "💸 Free",
+  "chip.landmark": "🏯 Landmarks", // 메인 지도 명소 체크 칩 (landmark-map.js)
+  "landmark.nonPublic": "Closed to visitors",
+  "landmark.kindFortress": "Suwon Hwaseong Fortress",
+  "landmark.kindPalace": "Hwaseong Haenggung Palace",
+  "landmark.loadFail": "Could not load landmarks. Please try again shortly.",
   "chip.clearDate": "Clear date filter: {title}",
   "chip.clearFilter": "Clear filter: {name}",
 
