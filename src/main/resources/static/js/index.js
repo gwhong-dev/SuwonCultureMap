@@ -579,6 +579,7 @@ function filterMarkers() {
   renderLocationMarkers(visibleItems); // 장소별로 묶어서 마커 다시 그리기
   renderSidebar(visibleItems);
   updateSearchFavs();
+  updateHomeFavs();
   updateFavAlertDot();
 }
 
@@ -2862,18 +2863,47 @@ function bindHomeCards(root) {
       openDetailFromMarker(Number(card.dataset.eventId));
     });
   });
+  root.querySelectorAll(".home-fav").forEach(function (button) {
+    button.addEventListener("click", function () {
+      toggleFavorite(Number(button.dataset.eventId)); // 끝나면 filterMarkers → updateHomeFavs 가 ♡ 표시를 맞춤
+    });
+  });
 }
 
 // ① 지금 진행 중: 가로 카드 200px (사진 4:3 + 운영중 배지 + 제목 + 종료까지 D-N · 구)
 function nowCardHtml(event) {
   var sub = [ddayText(event), eventDistrict(event)].filter(Boolean);
   return (
+    '<div class="home-card-box now-box">' +
     '<button type="button" class="home-card now-card" data-event-id="' + event.id + '">' +
     cardPosterHtml(event, true) +
     '<span class="card-title">' + escapeHtml(event.title) + "</span>" +
     '<span class="row-sub">' + escapeHtml(sub.join(" · ")) + "</span>" +
+    "</button>" +
+    homeFavHtml(event) +
+    "</div>"
+  );
+}
+
+// 카드 사진 오른쪽 위 네모 박스 = 찜 ♡/♥ (12/02 요청 3번). 카드(버튼) 안에 버튼을 넣을 수 없어 카드 옆 형제로 두고 CSS 로 사진 위에 올림
+function homeFavHtml(event) {
+  var on = favoriteEventIds.has(event.id);
+  return (
+    '<button type="button" class="home-fav' + (on ? " active" : "") + '" data-event-id="' + event.id +
+    '" aria-pressed="' + on + '" aria-label="' + escapeHtml(I18n.t("fav.label")) + '">' +
+    '<span class="home-fav-box" aria-hidden="true">' + (on ? "♥" : "♡") + "</span>" +
     "</button>"
   );
+}
+
+// 홈 카드 ♡ 표시를 찜 목록에 맞춤 (찜 토글 · 로그인 확인 뒤 filterMarkers 가 부름)
+function updateHomeFavs() {
+  document.querySelectorAll("#homeView .home-fav").forEach(function (button) {
+    var on = favoriteEventIds.has(Number(button.dataset.eventId));
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.firstChild.textContent = on ? "♥" : "♡";
+  });
 }
 
 function renderHomeNow() {
@@ -3136,11 +3166,14 @@ function renderHomeSoon() {
 // ③ 달별 행사: 달 칩 "12월 · 14" + 그 달 카드 110px (사진 정사각 + 제목 + 기간)
 function monthCardHtml(event) {
   return (
+    '<div class="home-card-box month-box">' +
     '<button type="button" class="home-card month-card" data-event-id="' + event.id + '">' +
     cardPosterHtml(event, false) +
     '<span class="card-title">' + escapeHtml(event.title) + "</span>" +
     '<span class="row-sub">' + escapeHtml(formatEventDates(event) || "") + "</span>" +
-    "</button>"
+    "</button>" +
+    homeFavHtml(event) +
+    "</div>"
   );
 }
 
