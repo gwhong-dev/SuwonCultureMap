@@ -265,6 +265,8 @@
   "transit.stops": "附近公交站",
   "transit.stations": "附近地铁站",
   "transit.walk": "步行{n}分钟",
+  "transit.mapVenue": "活动地点",
+  "transit.mapStop": "{name} 公交站",
   "transit.straight": "直线",
   "transit.moreBus": "再显示{n}条公交线路",
   "transit.note": "距离和步行时间按直线距离估算",

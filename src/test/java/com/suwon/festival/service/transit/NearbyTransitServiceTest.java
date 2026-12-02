@@ -77,6 +77,8 @@ class NearbyTransitServiceTest {
     assertThat(first.distanceMeters()).isEqualTo(120); // 가까운 쪽 거리
     assertThat(first.walkMinutes()).isEqualTo(2);     // 120m / 67m = 1.8 → 올림
     assertThat(first.routes()).containsExactly("2", "13", "60-1", "700-2"); // 중복 빼고 번호 순
+    assertThat(first.latitude()).isEqualTo(LAT);  // 가장 가까운 정류소 좌표 (상세 작은 지도 마커)
+    assertThat(first.longitude()).isEqualTo(LNG);
   }
 
   @Test
@@ -241,6 +243,30 @@ class NearbyTransitServiceTest {
     assertThat(subways).containsExactly(
         new Subway("수원역", List.of("1호선", "수인분당선"), 900),
         new Subway("매교역", List.of("수인분당선"), 1100));
+  }
+
+  @Test
+  void 역_좌표는_가장_가까운_호선_장소의_좌표() {
+    List<Subway> subways = NearbyTransitService.groupSubways(List.of(
+        new SubwayPlace("수원역 수인분당선", 950, 37.2660, 127.0010),
+        new SubwayPlace("수원역 1호선", 900, 37.2656, 127.0001)));
+
+    assertThat(subways).containsExactly(new Subway("수원역", List.of("1호선", "수인분당선"), 900, 37.2656, 127.0001));
+  }
+
+  @Test
+  void 정류소_좌표가_0이면_null() {
+    assertThat(NearbyTransitService.coord(0)).isNull();
+    assertThat(NearbyTransitService.coord(Double.NaN)).isNull();
+    assertThat(NearbyTransitService.coord(37.28)).isEqualTo(37.28);
+  }
+
+  @Test
+  void 카카오_좌표_문자열을_숫자로() {
+    assertThat(KakaoSubwayClient.parseCoord("127.0001")).isEqualTo(127.0001);
+    assertThat(KakaoSubwayClient.parseCoord(" 37.2656 ")).isEqualTo(37.2656);
+    assertThat(KakaoSubwayClient.parseCoord(null)).isNull();
+    assertThat(KakaoSubwayClient.parseCoord("abc")).isNull();
   }
 
   @Test

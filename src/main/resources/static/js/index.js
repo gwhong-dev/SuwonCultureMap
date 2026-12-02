@@ -1400,13 +1400,22 @@ function detailPlaceCopyHtml(text) {
 }
 
 // 작은 지도 (카카오 StaticMap). 창이 표시된 뒤 호출해야 크기가 잡힘
-function renderDetailMap(event) {
+// transit = 오시는 길 응답 (없으면 장소만). 응답이 오면 loadDetailTransit 가 정류장 · 역 마커를 더해 다시 그림
+function renderDetailMap(event, transit) {
   var box = document.getElementById("modalMap");
   box.innerHTML = "";
   if (!mobileQuery.matches || !event.latitude || !event.longitude) return;
   if (!window.kakao || !kakao.maps || !kakao.maps.StaticMap) return;
-  var position = new kakao.maps.LatLng(event.latitude, event.longitude);
-  new kakao.maps.StaticMap(box, { center: position, level: 4, marker: { position: position } });
+  var plan = transitMapPlan(event.latitude, event.longitude, transit, box.clientWidth, box.clientHeight); // transit-nearby.js
+  new kakao.maps.StaticMap(box, {
+    center: new kakao.maps.LatLng(plan.center.lat, plan.center.lng),
+    level: plan.level,
+    marker: plan.markers.map(function (m) {
+      return plan.markers.length > 1
+        ? { position: new kakao.maps.LatLng(m.lat, m.lng), text: m.text }
+        : { position: new kakao.maps.LatLng(m.lat, m.lng) }; // 장소만이면 예전처럼 글자 없이
+    }),
+  });
 }
 
 // 오시는 길: 가까운 정류장(버스 번호) · 역 (transit-nearby.js 가 HTML 을 만듦)
@@ -1425,6 +1434,7 @@ function loadDetailTransit(event) {
     })
     .then(function (data) {
       if (ticket !== transitTicket || !detailEvent || detailEvent.id !== event.id) return;
+      if (data) renderDetailMap(event, data); // 작은 지도에 내릴 정류장 · 역도
       var html = transitNearbyHtml(data);
       if (!html) return;
       box.innerHTML = html;
