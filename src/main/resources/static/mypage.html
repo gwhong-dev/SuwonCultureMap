@@ -25,7 +25,13 @@
   </head>
   <body>
     <div class="page-card">
-      <h1 data-i18n="nav.mypage">마이페이지</h1>
+      <!-- 맨 위 뒤로 (12/02 메모: 앱에서 들어오면 나갈 단추가 안 보임 — 맨 아래 링크는 스크롤해야 보여서) -->
+      <div class="page-head">
+        <a class="page-back" id="pageBackBtn" href="index.html" aria-label="뒤로" data-i18n-attr="aria-label:common.back">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </a>
+        <h1 data-i18n="nav.mypage">마이페이지</h1>
+      </div>
 
       <!-- 닉네임 (11/13 확정 시안 P5): 첫 글자 동그라미 + 닉네임 + 회원 번호, 아래 수정 칸 -->
       <section class="profile">

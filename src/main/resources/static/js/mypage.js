@@ -1,6 +1,15 @@
 // 화면 언어 (i18n.js): HTML 고정 글을 먼저 그 언어로
 I18n.apply(document);
 
+// 맨 위 ← : 우리 사이트에서 왔으면 뒤로 (지도 화면 상태 그대로), 아니면(주소로 바로 들어옴) 지도 화면으로
+document.getElementById("pageBackBtn").addEventListener("click", function (e) {
+  var fromHere = document.referrer && new URL(document.referrer).origin === location.origin;
+  if (fromHere && history.length > 1) {
+    e.preventDefault();
+    history.back();
+  }
+});
+
 // ===== 3개 소셜 제공자 정보 (로그인 시작 주소 — 실제 인증 URL은 서버가 만듦) =====
 var PROVIDERS = [
   {
