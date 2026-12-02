@@ -74,7 +74,7 @@ class ShopPostSyncTest {
     List<ShopPost> saved = postRepository.findByShopIdOrderByPostedAtDescIdDesc(shop.getId());
     assertThat(saved).hasSize(3);
     assertThat(saved.get(0).getMediaId()).isEqualTo("a2"); // 새 글 먼저
-    assertThat(saved.get(0).getImageUrl()).isEqualTo("https://cdn.example/2.jpg");
+    assertThat(saved.get(0).getImageUrl()).isNull(); // 사진 저장소가 꺼져 있으면 행사처럼 사진 없음 (원래 주소는 만료돼서 안 씀)
     verify(client, never()).fetchRecent(eq("closed_shop"), anyInt());
   }
 
