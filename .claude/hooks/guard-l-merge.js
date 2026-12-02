@@ -1,10 +1,9 @@
-// PreToolUse 훅: `gh pr merge` 를 실행하기 전에 PR 파일을 보고
-//  - --auto (auto-merge) → 막음 (CLAUDE.md 4번 7: auto-merge 안 씀)
-//  - L 경로가 있으면 → 사용자에게 허용을 물음 (L = 사용자 "머지" 승인 뒤에만)
+// PreToolUse 훅: `gh pr merge` (--auto 포함)를 실행하기 전에 PR 파일을 보고
+//  - DB 마이그레이션이 있으면 → 사용자에게 허용을 물음 (사용자 "머지" 승인 뒤에만, CLAUDE.md 2번)
 //  - 파일 목록을 못 읽으면 → 안전하게 물음
-// 그 밖(S · M)은 아무것도 출력하지 않아 평소 권한 규칙대로 진행
+// 그 밖은 아무것도 출력하지 않아 평소 권한 규칙대로 진행 (12/2 — 자동 머지 허용)
 const { execFileSync } = require("node:child_process");
-const { lPaths, parseMergeCommand, ghBinary } = require("./grade.js");
+const { approvalPaths, parseMergeCommand, ghBinary } = require("./grade.js");
 
 function readStdin() {
   try {
@@ -37,9 +36,6 @@ const command = (input.tool_input && input.tool_input.command) || "";
 const parsed = parseMergeCommand(command);
 if (!parsed.merge) process.exit(0);
 
-if (parsed.auto) {
-  decide("deny", "auto-merge(--auto) 는 쓰지 않음 (CLAUDE.md 4번 7). CI 통과 뒤 직접 머지하세요.");
-}
 
 let files;
 try {
@@ -55,12 +51,12 @@ try {
   });
   files = out.split(/\r?\n/).filter(Boolean);
 } catch {
-  decide("ask", "PR 파일 목록을 못 읽어 등급을 확인하지 못함 → L 일 수 있으니 사용자 '머지' 승인 뒤에만 허용하세요.");
+  decide("ask", "PR 파일 목록을 못 읽어 DB 마이그레이션 여부를 확인하지 못함 → 사용자 '머지' 승인 뒤에만 허용하세요.");
 }
 
-const hits = lPaths(files);
+const hits = approvalPaths(files);
 if (hits.length > 0) {
   const shown = hits.slice(0, 5).join(", ") + (hits.length > 5 ? ` 외 ${hits.length - 5}개` : "");
-  decide("ask", `L 등급 PR (${shown}) — 사용자가 채팅에서 "머지" 라고 했을 때만 허용하세요.`);
+  decide("ask", `DB 마이그레이션 PR (${shown}) — 사용자가 채팅에서 "머지" 라고 했을 때만 허용하세요.`);
 }
 process.exit(0);

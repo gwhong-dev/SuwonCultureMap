@@ -1,7 +1,7 @@
 // L 등급 경로 판정 · gh pr merge 명령 해석 시험 (.claude/hooks/grade.js)
 const test = require("node:test");
 const assert = require("node:assert");
-const { isLPath, lPaths, parseMergeCommand } = require("../../../.claude/hooks/grade.js");
+const { isLPath, lPaths, approvalPaths, parseMergeCommand } = require("../../../.claude/hooks/grade.js");
 
 test("L 경로: 등급표(CLAUDE.md 4번)의 경로는 L", () => {
   for (const p of [
@@ -73,4 +73,17 @@ test("parseMergeCommand: 머지가 아닌 명령은 무시", () => {
   assert.strictEqual(parseMergeCommand("gh pr view 229").merge, false);
   assert.strictEqual(parseMergeCommand("git merge origin/main").merge, false);
   assert.strictEqual(parseMergeCommand("").merge, false);
+});
+
+test("approvalPaths: 머지 승인이 필요한 건 DB 마이그레이션만", () => {
+  assert.deepStrictEqual(
+    approvalPaths([
+      "src/main/resources/db/migration/V12__login_token.sql",
+      "src\\main\\resources\\db\\migration\\V13__x.sql",
+      "src/main/java/com/suwon/festival/security/A.java",
+      "CLAUDE.md",
+      ".claude/settings.json",
+    ]),
+    ["src/main/resources/db/migration/V12__login_token.sql", "src/main/resources/db/migration/V13__x.sql"]
+  );
 });
