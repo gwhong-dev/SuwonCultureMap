@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.suwon.festival.entity.Member;
 import com.suwon.festival.repository.LoginMethodRepository;
 import com.suwon.festival.repository.MemberRepository;
+import com.suwon.festival.security.AppLoginTicketService;
 import com.suwon.festival.security.OAuthStateManager;
 import com.suwon.festival.service.AuthService;
 import com.suwon.festival.service.MemberService;
@@ -43,6 +44,7 @@ public class AuthController {
   private final OAuthStateManager stateManager;
   private final MemberService memberService;
   private final RememberLoginService rememberLoginService;
+  private final AppLoginTicketService appLoginTicketService;
 
   // ===== 소셜 로그인 설정값 (프로필별 properties에서 주입) =====
   @Value("${kakao.rest-api-key}")
@@ -76,8 +78,16 @@ public class AuthController {
   }
 
   @GetMapping("/google/login")
-  public ResponseEntity<Void> googleLogin(@RequestParam(required = false) String link, HttpSession session) {
+  public ResponseEntity<Void> googleLogin(@RequestParam(required = false) String link,
+      @RequestParam(required = false) String app, @RequestParam(required = false) String challenge,
+      HttpSession session) {
     rememberIntent(session, "google", link);
+    // iOS 앱의 로그인 창에서 시작했으면 표시 (콜백에서 세션 대신 1회용 토큰을 앱으로 넘김)
+    if ("ios".equals(app) && AppLoginTicketService.isValidChallenge(challenge)) {
+      session.setAttribute(APP_CHALLENGE, challenge);
+    } else {
+      session.removeAttribute(APP_CHALLENGE);
+    }
     String url = UriComponentsBuilder.fromUriString("https://accounts.google.com/o/oauth2/v2/auth")
         .queryParam("client_id", googleClientId)
         .queryParam("redirect_uri", googleRedirectUri)
@@ -121,6 +131,8 @@ public class AuthController {
   public ResponseEntity<Void> googleCallback(@RequestParam(required = false) String code,
       @RequestParam(required = false) String state, HttpSession session,
       HttpServletRequest request, HttpServletResponse response) {
+    String appChallenge = (String) session.getAttribute(APP_CHALLENGE);
+    if (appChallenge != null) return googleAppCallback(code, state, appChallenge, session);
     ResponseEntity<Void> rejected = rejectIfInvalid("google", code, state, session);
     if (rejected != null) return rejected;
     Long currentMemberId = linkTarget("google", session);
@@ -156,6 +168,45 @@ public class AuthController {
     if (!stateOk) return redirect(backPage + "?error=state");
     if (code == null || code.isBlank()) return redirect(backPage + "?error=cancelled");
     return null;
+  }
+
+  // ===== iOS 앱 구글 로그인 =====
+  //   구글은 웹뷰 안 로그인을 막아서(disallowed_useragent) 앱은 iOS 로그인 창으로 구글에 간다.
+  //   그 창은 앱 웹뷰와 쿠키가 따로라 → 성공하면 1회용 토큰을 앱 주소로 넘기고,
+  //   앱 웹뷰가 /app-login 에서 토큰 + verifier 를 내면 웹뷰 쪽에 세션 · 로그인 유지 쿠키를 만든다
+  private static final String APP_CHALLENGE = "oauthAppChallenge:google";
+  static final String APP_CALLBACK = "suwonbible://auth";
+
+  private ResponseEntity<Void> googleAppCallback(String code, String state, String challenge, HttpSession session) {
+    session.removeAttribute(APP_CHALLENGE);
+    session.removeAttribute(LINK_INTENT + "google"); // 앱 로그인 창은 연동 없이 로그인만
+    boolean stateOk = stateManager.verify(session, "google", state);
+    if (!stateOk) return redirect(APP_CALLBACK + "?error=state");
+    if (code == null || code.isBlank()) return redirect(APP_CALLBACK + "?error=cancelled");
+    String token;
+    try {
+      Member member = authService.googleLogin(code, null);
+      token = appLoginTicketService.issue(member.getId(), challenge);
+    } catch (RuntimeException e) {
+      log.warn("앱 구글 로그인 실패: {}", e.toString());
+      return redirect(APP_CALLBACK + "?error=failed");
+    }
+    if (token == null) return redirect(APP_CALLBACK + "?error=failed");
+    return redirect(APP_CALLBACK + "?token=" + token);
+  }
+
+  // 앱 웹뷰가 여는 주소: 토큰이 맞으면 이 웹뷰에 로그인 (세션 + 로그인 유지 쿠키)
+  @GetMapping("/app-login")
+  public ResponseEntity<Void> appLogin(@RequestParam(required = false) String token,
+      @RequestParam(required = false) String verifier,
+      HttpServletRequest request, HttpServletResponse response) {
+    Long memberId = appLoginTicketService.consume(token, verifier);
+    if (memberId == null || !memberRepository.existsById(memberId)) return redirect("/login.html?error=state");
+    HttpSession session = request.getSession(true);
+    request.changeSessionId(); // 세션 고정 공격 방지
+    session.setAttribute("memberId", memberId);
+    remember(memberId, request, response);
+    return redirect("/");
   }
 
   // ===== 로그인 vs 계정 연동 구분 =====
