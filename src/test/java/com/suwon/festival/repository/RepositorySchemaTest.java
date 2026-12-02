@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import com.suwon.festival.entity.LoginToken;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,13 +42,14 @@ class RepositorySchemaTest {
   @Autowired private InstagramBlockRepository instagramBlockRepository;
   @Autowired private LandmarkRepository landmarkRepository;
   @Autowired private CaptionAiResultRepository captionAiResultRepository;
+  @Autowired private LoginTokenRepository loginTokenRepository;
   @Autowired private Flyway flyway;
   @Autowired private EntityManager em;
 
   @Test
   void Flyway가_마지막_버전까지_적용함() {
     assertThat(flyway.info().current()).isNotNull();
-    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11"); // V11 = caption_ai_result (캡션 AI 보관)
+    assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12"); // V12 = login_token (로그인 유지)
     assertThat(flyway.info().pending()).isEmpty();
   }
 
@@ -211,5 +214,24 @@ class RepositorySchemaTest {
         .link("https://www.instagram.com/p/AAA/").place("가상 아트홀")
         .source(Event.SOURCE_INSTAGRAM).sourceKey(sourceKey)
         .build();
+  }
+
+  @Test
+  void 로그인_유지_토큰을_저장하고_같은_해시는_두_번_안_됨_회원_없으면_안_됨() {
+    var member = memberRepository.saveAndFlush(com.suwon.festival.entity.Member.create());
+    var now = java.time.LocalDateTime.of(2034, 1, 1, 0, 0, 0, 123456000);
+    String hash = "a".repeat(64);
+    loginTokenRepository.saveAndFlush(new LoginToken(member.getId(), hash, now, now.plusDays(30)));
+    em.clear();
+    LoginToken read = loginTokenRepository.findByTokenHash(hash).orElseThrow();
+    assertThat(read.getMemberId()).isEqualTo(member.getId());
+    assertThat(read.getExpiresAt()).isEqualTo(now.plusDays(30));
+    org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+        loginTokenRepository.saveAndFlush(new LoginToken(member.getId(), hash, now, now.plusDays(30))))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    em.clear();
+    org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+        loginTokenRepository.saveAndFlush(new LoginToken(999_999L, "b".repeat(64), now, now.plusDays(30))))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 }

@@ -113,6 +113,7 @@ class OpenInViewOffApiTest {
   @AfterEach
   void cleanUp() {
     jdbc.update("DELETE FROM favorite");
+    jdbc.update("DELETE FROM login_token"); // V12 로그인 유지 (로그인 콜백 시험이 남김)
     jdbc.update("DELETE FROM login_method");
     jdbc.update("DELETE FROM member");
     jdbc.update("DELETE FROM instagram_block");
