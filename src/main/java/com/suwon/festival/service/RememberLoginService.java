@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,8 @@ public class RememberLoginService {
 
   public static final String COOKIE = "suwon_remember";
   static final Duration LIFETIME = Duration.ofDays(30);
+  /** 계속 써도 발급 뒤 이 기간이 지나면 다시 로그인 (쿠키가 새도 영원히 쓰지 못하게) */
+  static final Duration MAX_AGE = Duration.ofDays(180);
   static final Duration TOUCH_INTERVAL = Duration.ofDays(1);
   private static final Pattern VALUE_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
   private static final SecureRandom RANDOM = new SecureRandom();
@@ -90,10 +93,19 @@ public class RememberLoginService {
       return null;
     }
     if (token.getLastUsedAt().plus(TOUCH_INTERVAL).isBefore(now)) {
-      token.touch(now, now.plus(LIFETIME));
-      writeCookie(response, value.get(), LIFETIME);
+      LocalDateTime cap = token.getCreatedAt().plus(MAX_AGE);
+      LocalDateTime newExpiry = now.plus(LIFETIME).isAfter(cap) ? cap : now.plus(LIFETIME);
+      token.touch(now, newExpiry);
+      writeCookie(response, value.get(), Duration.between(now, newExpiry));
     }
     return token.getMemberId();
+  }
+
+  /** 만료된 행 청소: 새벽 4시 30분 하루 한 번 (로그인할 때도 함께 청소) */
+  @Scheduled(cron = "0 30 4 * * *", zone = "Asia/Seoul")
+  @Transactional
+  public void purgeExpired() {
+    repository.deleteExpired(LocalDateTime.now(clock));
   }
 
   /** 로그아웃: 이 기기 토큰 삭제 + 쿠키 지움 */

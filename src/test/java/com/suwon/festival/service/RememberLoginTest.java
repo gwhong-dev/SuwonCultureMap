@@ -201,6 +201,34 @@ class RememberLoginTest {
   }
 
   @Test
+  void use_nearMaxAge_capsExpiry_thenRequiresLogin() throws Exception {
+    // 계속 써도 발급 뒤 180일이 상한: 170일째 쓰면 남은 10일만, 181일째는 다시 로그인
+    String value = login();
+    LocalDateTime created = tokens().get(0).getCreatedAt();
+    LocalDateTime day170 = created.plusDays(170);
+    // 30일 공백 없이 170일째까지 쓴 것처럼 만료를 밀어 둠
+    tokens().get(0).touch(day170.minusDays(2), day170.plusDays(28));
+    service.setClock(Clock.fixed(day170.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+    MvcResult result = me(null, cookie(value));
+    assertThat(loggedIn(result)).isTrue();
+    assertThat(rememberHeader(result.getResponse())).contains("Max-Age=864000"); // 10일
+    assertThat(tokens().get(0).getExpiresAt()).isEqualTo(created.plusDays(180));
+
+    service.setClock(Clock.fixed(created.plusDays(181).toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+    assertThat(loggedIn(me(null, cookie(value)))).isFalse();
+  }
+
+  @Test
+  void purgeExpired_deletesOnlyExpiredRows() throws Exception {
+    login();
+    service.purgeExpired();
+    assertThat(tokens()).hasSize(1);
+    service.setClock(Clock.fixed(LocalDateTime.now(Clock.systemUTC()).plusDays(31).toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+    service.purgeExpired();
+    assertThat(tokens()).isEmpty();
+  }
+
+  @Test
   void use_withinOneDay_doesNotRewriteCookie() throws Exception {
     String value = login();
     MvcResult result = me(null, cookie(value));
