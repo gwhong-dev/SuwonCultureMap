@@ -35,7 +35,11 @@ public class KakaoSubwayClient {
   private static final Duration READ_TIMEOUT = Duration.ofSeconds(3);
 
   // 역 한 곳 (호선별 한 건). distanceMeters = 카카오가 준 직선거리
-  public record SubwayPlace(String placeName, int distanceMeters) {
+  // latitude · longitude = 상세 작은 지도에 역 마커를 찍을 좌표 (없으면 null)
+  public record SubwayPlace(String placeName, int distanceMeters, Double latitude, Double longitude) {
+    public SubwayPlace(String placeName, int distanceMeters) {
+      this(placeName, distanceMeters, null, null);
+    }
   }
 
   private final RestTemplate restTemplate;
@@ -81,10 +85,21 @@ public class KakaoSubwayClient {
     List<SubwayPlace> result = new ArrayList<>();
     for (Document d : body.documents) {
       if (d.place_name == null || d.place_name.isBlank()) continue;
-      result.add(new SubwayPlace(d.place_name.strip(), parseDistance(d.distance)));
+      result.add(new SubwayPlace(d.place_name.strip(), parseDistance(d.distance), parseCoord(d.y), parseCoord(d.x)));
     }
     result.sort(Comparator.comparingInt(SubwayPlace::distanceMeters));
     return result;
+  }
+
+  // 카카오 x(경도) · y(위도) 는 문자열로 옴. 숫자가 아니면 null (마커만 빠짐)
+  static Double parseCoord(String v) {
+    if (v == null) return null;
+    try {
+      double d = Double.parseDouble(v.strip());
+      return Double.isFinite(d) ? d : null;
+    } catch (NumberFormatException e) {
+      return null;
+    }
   }
 
   private static int parseDistance(String v) {
@@ -112,5 +127,7 @@ public class KakaoSubwayClient {
   static class Document {
     public String place_name;
     public String distance;
+    public String x;
+    public String y;
   }
 }

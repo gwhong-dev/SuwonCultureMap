@@ -166,12 +166,54 @@ function expandTransitRoutes(button) {
   row.removeChild(button);
 }
 
+// ===== 상세 작은 지도: 장소 + 내릴 정류장 · 역 (12/02 메모: "장소는 여기고 내릴 정류장은 여기다") =====
+// 가장 가까운 버스 정류장 1곳 + 걸어갈 만한(TRANSIT_MAP_SUBWAY_MAX_M 안) 역 1곳을 장소 마커와 같이 찍음
+// 카카오 StaticMap 은 영역 맞추기(setBounds)가 없어 → 세 점이 다 들어가는 가장 가까운 레벨을 계산
+// 반환 { center: {lat, lng}, level, markers: [{lat, lng, text}] } — 좌표 있는 정류장 · 역이 없으면 장소만 (레벨 4, 예전과 같음)
+var TRANSIT_MAP_SUBWAY_MAX_M = 800; // 이보다 먼 역은 지도가 너무 넓어져 빼고 목록에만
+var TRANSIT_MAP_BASE_LEVEL = 4;
+
+function transitHasCoord(item) {
+  return !!item && isFinite(item.latitude) && isFinite(item.longitude) && item.latitude !== 0 && item.longitude !== 0;
+}
+
+// 카카오 레벨 L 의 1px 당 미터 (레벨 3 ≈ 1m, 한 단계마다 두 배) — 어림값이라 여백을 넉넉히 둠
+function transitMetersPerPx(level) {
+  return Math.pow(2, level - 3);
+}
+
+function transitMapPlan(lat, lng, data, widthPx, heightPx) {
+  var markers = [{ lat: lat, lng: lng, text: transitI18n.t("transit.mapVenue") }];
+  var stop = ((data && data.busStops) || []).filter(transitHasCoord)[0];
+  if (stop) markers.push({ lat: stop.latitude, lng: stop.longitude, text: transitI18n.t("transit.mapStop", { name: stop.name }) });
+  var subway = ((data && data.subways) || []).filter(function (s) {
+    return transitHasCoord(s) && s.distanceMeters <= TRANSIT_MAP_SUBWAY_MAX_M;
+  })[0];
+  if (subway) markers.push({ lat: subway.latitude, lng: subway.longitude, text: subway.name });
+  if (markers.length === 1) return { center: { lat: lat, lng: lng }, level: TRANSIT_MAP_BASE_LEVEL, markers: markers };
+
+  var lats = markers.map(function (m) { return m.lat; });
+  var lngs = markers.map(function (m) { return m.lng; });
+  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+  var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+  var center = { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2 };
+  var spanY = (maxLat - minLat) * 111000; // 위도 1도 ≈ 111km
+  var spanX = (maxLng - minLng) * 111000 * Math.cos((center.lat * Math.PI) / 180);
+  // 마커 그림 · 글자(위로 약 40px) · 가장자리 여백을 빼고 남는 칸에 들어가야 함
+  var usableW = Math.max(40, (widthPx || 320) - 80);
+  var usableH = Math.max(40, (heightPx || 150) - 70);
+  var level = 3;
+  while (level < 8 && (spanX / transitMetersPerPx(level) > usableW || spanY / transitMetersPerPx(level) > usableH)) level++;
+  return { center: center, level: level, markers: markers };
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     transitDistanceText: transitDistanceText,
     transitRouteChips: transitRouteChips,
     transitNearbyHtml: transitNearbyHtml,
     transitPcHtml: transitPcHtml,
+    transitMapPlan: transitMapPlan,
     TRANSIT_ROUTE_LIMIT: TRANSIT_ROUTE_LIMIT,
     TRANSIT_PC_ROUTE_LIMIT: TRANSIT_PC_ROUTE_LIMIT,
   };

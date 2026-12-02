@@ -249,6 +249,8 @@
   "transit.stops": "가까운 정류장",
   "transit.stations": "가까운 역",
   "transit.walk": "도보 {n}분",
+  "transit.mapVenue": "행사 장소",
+  "transit.mapStop": "{name} 정류장",
   "transit.straight": "직선",
   "transit.moreBus": "버스 {n}개 더 보기",
   "transit.note": "거리 · 도보 분은 직선거리 기준 추정",

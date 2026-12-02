@@ -36,7 +36,7 @@ test("정류장: 이름 · 도보 분 · 거리 · 버스 번호, 출처 한 줄
   const html = transitNearbyHtml({
     busStops: [{ name: "행궁동", distanceMeters: 120, walkMinutes: 2, routes: ["2", "13"] }],
     subways: [],
-  });
+});
   assert.match(html, /가까운 정류장/);
   assert.match(html, /<span class="transit-name">행궁동<\/span><span class="transit-dist">도보 2분 · 120m<\/span>/);
   assert.match(html, /<span class="transit-chip">13<\/span>/);
@@ -48,7 +48,7 @@ test("역만 있으면 역 칸만, 호선을 이어 붙임 · 버스 출처는 �
   const html = transitNearbyHtml({
     busStops: [],
     subways: [{ name: "수원역", lines: ["1호선", "수인분당선"], distanceMeters: 1234 }],
-  });
+});
   assert.match(html, /가까운 역/);
   assert.match(html, /수원역 <span class="transit-lines">1호선 · 수인분당선<\/span>/);
   assert.match(html, /직선 1\.2km/);
@@ -59,7 +59,7 @@ test("이름의 특수문자는 글자로 (HTML 로 해석되지 않음)", () =>
   const html = transitNearbyHtml({
     busStops: [{ name: '<img src=x onerror="a">', distanceMeters: 10, walkMinutes: 1, routes: ["<b>1</b>"] }],
     subways: [],
-  });
+});
   assert.doesNotMatch(html, /<img|<b>/);
   assert.match(html, /&lt;img src=x onerror=&quot;a&quot;&gt;/);
 });
@@ -120,4 +120,44 @@ test("PC: 역은 한 줄 상자(이름 + 호선 · 직선거리), 없으면 '없
 test("PC: 이름의 특수문자는 글자로", () => {
   const html = transitPcHtml({ busStops: [{ name: "<i>x</i>", distanceMeters: 1, walkMinutes: 1, routes: [] }], subways: [{ name: "<b>역</b>", lines: ["<u>"], distanceMeters: 1 }] });
   assert.doesNotMatch(html, /<i>|<b>|<u>/);
+});
+
+// ===== 상세 작은 지도: 장소 + 내릴 정류장 · 역 (12/02) =====
+const { transitMapPlan } = require("../../main/resources/static/transit-nearby.js");
+const MAP_LAT = 37.2810212;
+const MAP_LNG = 127.0162158;
+
+test("작은 지도: 정류장 · 역 좌표가 없으면 장소만, 레벨 4 (예전과 같음)", () => {
+  const plan = transitMapPlan(MAP_LAT, MAP_LNG, { busStops: [{ name: "행궁동", distanceMeters: 120, routes: [] }], subways: [] }, 340, 150);
+  assert.equal(plan.markers.length, 1);
+  assert.equal(plan.level, 4);
+  assert.deepEqual(plan.center, { lat: MAP_LAT, lng: MAP_LNG });
+});
+
+test("작은 지도: 가장 가까운 정류장 1곳 + 가까운 역 1곳을 장소와 같이, 가운데는 세 점의 중간", () => {
+  const plan = transitMapPlan(MAP_LAT, MAP_LNG, {
+    busStops: [
+      { name: "행궁동", distanceMeters: 120, latitude: 37.2815, longitude: 127.0165 },
+      { name: "팔달문", distanceMeters: 300, latitude: 37.279, longitude: 127.018 },
+    ],
+    subways: [{ name: "매교역", distanceMeters: 700, latitude: 37.2757, longitude: 127.0158 }],
+  }, 340, 150);
+  assert.deepEqual(plan.markers.map((m) => m.text), ["행사 장소", "행궁동 정류장", "매교역"]);
+  assert.ok(plan.center.lat < 37.2815 && plan.center.lat > 37.2757);
+});
+
+test("작은 지도: 먼 역(800m 넘음)은 지도에서 빼고, 좌표 0 은 없는 것으로", () => {
+  const plan = transitMapPlan(MAP_LAT, MAP_LNG, {
+    busStops: [{ name: "행궁동", distanceMeters: 120, latitude: 0, longitude: 0 }],
+    subways: [{ name: "수원역", distanceMeters: 1400, latitude: 37.2656, longitude: 127.0001 }],
+  }, 340, 150);
+  assert.equal(plan.markers.length, 1);
+});
+
+test("작은 지도: 점이 멀수록 레벨이 커지고(넓게), 다 들어가는 가장 가까운 레벨", () => {
+  const near = transitMapPlan(MAP_LAT, MAP_LNG, { busStops: [{ name: "a", distanceMeters: 50, latitude: MAP_LAT + 0.0003, longitude: MAP_LNG }] }, 340, 150);
+  const far = transitMapPlan(MAP_LAT, MAP_LNG, { busStops: [], subways: [{ name: "b역", distanceMeters: 700, latitude: MAP_LAT - 0.006, longitude: MAP_LNG }] }, 340, 150);
+  assert.ok(near.level < far.level, near.level + " < " + far.level);
+  // 위아래 약 670m 를 쓸 수 있는 높이 80px 에: 레벨 6(1px 8m)은 83px 로 넘침 → 레벨 7
+  assert.equal(far.level, 7);
 });

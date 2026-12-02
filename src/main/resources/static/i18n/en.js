@@ -246,6 +246,8 @@
   "transit.stops": "Nearby bus stops",
   "transit.stations": "Nearby stations",
   "transit.walk": "{n} min walk",
+  "transit.mapVenue": "Venue",
+  "transit.mapStop": "{name} stop",
   "transit.straight": "Straight-line",
   "transit.moreBus": "Show {n} more buses",
   "transit.note": "Distance and walking time are estimates based on straight-line distance",
