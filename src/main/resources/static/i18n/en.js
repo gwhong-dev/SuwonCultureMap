@@ -19,6 +19,7 @@
   "common.cancel": "Cancel",
   "common.back": "Back",
   "page.backToMap": "← Back to map",
+  "nav.skip": "Skip to main content",
   "nav.login": "Log in",
   "nav.mypage": "My page",
   "menu.label": "Menu",

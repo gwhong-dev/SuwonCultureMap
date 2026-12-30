@@ -19,6 +19,7 @@
   "common.cancel": "キャンセル",
   "common.back": "戻る",
   "page.backToMap": "← 地図に戻る",
+  "nav.skip": "本文へスキップ",
   "nav.login": "ログイン",
   "nav.mypage": "マイページ",
   "menu.label": "メニュー",

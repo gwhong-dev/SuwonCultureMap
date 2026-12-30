@@ -19,6 +19,7 @@
   "common.cancel": "取消",
   "common.back": "返回",
   "page.backToMap": "← 返回地图",
+  "nav.skip": "跳到正文",
   "nav.login": "登录",
   "nav.mypage": "我的",
   "menu.label": "菜单",

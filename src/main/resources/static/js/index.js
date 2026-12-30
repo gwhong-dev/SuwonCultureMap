@@ -5109,6 +5109,16 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
+// ----- 본문 바로가기: 상단 바 · 지도를 건너뛰고 지금 보이는 본문으로 (Tab 을 처음 누르면 보임) -----
+// PC = 행사 목록 칸, 모바일 = 검색 · 홈 · 목록 바 중 보이는 것. 주소에 #이 남지 않게 포커스만 옮김
+document.getElementById("skipLink").addEventListener("click", function (e) {
+  e.preventDefault();
+  var id = "sidebar";
+  if (mobileQuery.matches) id = searchOpen ? "searchView" : homeOpen ? "homeView" : "sheetHeader";
+  else if (sidebarCollapsed) sidebarToggleBtn.click(); // 접어 둔 목록은 펼침
+  document.getElementById(id).focus();
+});
+
 // ----- 화면 크기 변경 (회전, PC 창 크기 조절) 대응 -----
 var menuLayoutMobile = mobileQuery.matches; // ☰ 판 모양이 PC · 모바일에서 달라서, 바뀌면 닫음
 function applyLayout() {
