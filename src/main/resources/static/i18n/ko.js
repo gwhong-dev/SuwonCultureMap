@@ -22,6 +22,7 @@
   "common.cancel": "취소",
   "common.back": "뒤로",
   "page.backToMap": "← 지도로 돌아가기",
+  "nav.skip": "본문 바로가기",
   "nav.login": "로그인",
   "nav.mypage": "마이페이지",
   "menu.label": "메뉴",

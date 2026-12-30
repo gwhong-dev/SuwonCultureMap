@@ -18,6 +18,30 @@ body {
   height: 100dvh; /* 모바일 브라우저 주소창 높이를 뺀 실제 화면 높이 */
 }
 
+/* 본문 바로가기: 평소엔 화면 위로 숨기고 키보드 포커스가 오면 왼쪽 위에 */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 140; /* 토스트(130) 위 */
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+#sidebar:focus,
+#homeView:focus,
+#searchView:focus {
+  outline: none; /* 바로가기로 옮긴 큰 칸 — 다음 Tab 이 그 안 첫 단추로 감 */
+}
+
 #topbar {
   display: flex;
   align-items: center;

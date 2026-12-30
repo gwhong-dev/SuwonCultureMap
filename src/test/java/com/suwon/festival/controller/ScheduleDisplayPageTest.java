@@ -447,7 +447,7 @@ class ScheduleDisplayPageTest {
     String html = page();
     int map = html.indexOf("<div id=\"map\"></div>");
     int pane = html.indexOf("<section id=\"pcDetail\"");
-    int sidebar = html.indexOf("<aside id=\"sidebar\">");
+    int sidebar = html.indexOf("<aside id=\"sidebar\"");
     assertThat(map).isPositive().isLessThan(pane);
     assertThat(pane).isLessThan(sidebar);
     // 포스터 아래 ‹ 1 / 30 › 줄 (aria-keyshortcuts · 키 표시 줄 연결) · 키 표시 줄 · 읽어 주는 곳 한 곳 (위치 점은 없앰 — R1 B)
