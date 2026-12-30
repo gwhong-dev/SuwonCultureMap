@@ -108,6 +108,7 @@
   "cat.축제": "Festivals",
   "cat.기타": "Other",
   "cat.스포츠": "Sports",
+  "cat.교육": "Education",
 
   // ===== 수원 구 이름 =====
   "district.장안구": "Jangan-gu",

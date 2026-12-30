@@ -3,13 +3,13 @@
 //  - 화면(DOM · 카카오 지도)은 index.js 가 그리고, 여기는 계산만 (node 시험)
 // 시험: node --test src/test/js/ (CI 에서 실행)
 
-// 펼침 목록 순서: 전체 분류 · 행사 · 공연 · 전시 · 축제 · 기타 / 구분선 / 찜한 행사만
+// 펼침 목록 순서: 전체 분류 · 행사 · 공연 · 전시 · 축제 · 스포츠 · 교육 · 기타 / 구분선 / 찜한 행사만
 // 값은 #categorySelect 값 그대로 ("all" · 분류 이름 · "찜")
-var PC_CATEGORY_MENU = ["all", "행사", "공연", "전시", "축제", "기타", "찜"];
+var PC_CATEGORY_MENU = ["all", "행사", "공연", "전시", "축제", "스포츠", "교육", "기타", "찜"];
 
 // 분류마다 행사 수 = 분류만 빼고 다른 조건(날짜 탭 · 무료 · 검색 · 구)을 통과한 행사 중 그 분류
 //  events = 그 행사들, isFavorite(id) = 찜 여부 → { all, 행사, …, 찜 }
-//  메뉴에 없는 분류(예: 스포츠)는 "전체 분류" 에만 셈
+//  메뉴에 없는 분류는 "전체 분류" 에만 셈
 //  favEvents = '찜' 을 골랐을 때 걸리는 조건으로 고른 행사 (진행 탭은 '찜' 에선 안 걸림 — calendar-strip.js statusTabApplies)
 //    → 찜 개수 = 그중 찜한 행사 수 (고른 뒤 목록 수와 같게). 없으면 events 로 셈
 function pcCategoryCounts(events, isFavorite, favEvents) {

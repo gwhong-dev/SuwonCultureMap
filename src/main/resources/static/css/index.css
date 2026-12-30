@@ -1620,6 +1620,8 @@ body {
 [data-cat="show"] { --cat-soft: var(--cat-show-soft); --cat-ink: var(--cat-show-ink); --cat-text: var(--cat-show-text); }
 [data-cat="exhibit"] { --cat-soft: var(--cat-exhibit-soft); --cat-ink: var(--cat-exhibit-ink); --cat-text: var(--cat-exhibit-text); }
 [data-cat="festival"] { --cat-soft: var(--cat-festival-soft); --cat-ink: var(--cat-festival-ink); --cat-text: var(--cat-festival-text); }
+[data-cat="sports"] { --cat-soft: var(--cat-sports-soft); --cat-ink: var(--cat-sports-ink); --cat-text: var(--cat-sports-text); }
+[data-cat="edu"] { --cat-soft: var(--cat-edu-soft); --cat-ink: var(--cat-edu-ink); --cat-text: var(--cat-edu-text); }
 [data-cat="etc"] { --cat-soft: var(--cat-etc-soft); --cat-ink: var(--cat-etc-ink); --cat-text: var(--cat-etc-text); }
 [data-cat="fav"] { --cat-soft: var(--cat-fav-soft); --cat-ink: var(--cat-fav-ink); --cat-text: var(--cat-fav-text); }
 @media (min-width: 1025px) {

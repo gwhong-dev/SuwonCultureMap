@@ -122,9 +122,9 @@ test("로고 아치 · 부제 색은 --brand-sub (밝음 · 어두움 함께)", 
 });
 
 // 분류 색 (PC 분류 펼침 목록 R5 A4 — docs/design/2026-11-13-pc-pending.md "② 검색 · 분류")
-const CAT_SLUGS = ["all", "event", "show", "exhibit", "festival", "etc", "fav"];
+const CAT_SLUGS = ["all", "event", "show", "exhibit", "festival", "sports", "edu", "etc", "fav"];
 
-test("분류 색 토큰: 7개 분류 모두 soft · ink · text 가 밝은 · 어두운 값에 있음, 밝은 값은 시안 그대로", () => {
+test("분류 색 토큰: 9개 분류 모두 soft · ink · text 가 밝은 · 어두운 값에 있음, 밝은 값은 시안 그대로", () => {
   for (const slug of CAT_SLUGS) {
     for (const part of ["soft", "ink", "text"]) {
       const name = "--cat-" + slug + "-" + part;
