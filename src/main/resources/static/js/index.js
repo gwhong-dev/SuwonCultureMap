@@ -1357,7 +1357,7 @@ function renderDetailMobile(event) {
   var fee = fields.fee || findInfo(lines, ["이용료", "요금", "입장료", "관람료", "참가비"], ["주차"]); // "주차요금" 은 제외
   if (fee) rows.push([I18n.t("detail.fee"), fee]);
   var contact = fields.contact || findInfo(lines, ["문의"]);
-  if (contact) rows.push([I18n.t("detail.contact"), contact]);
+  if (contact) rows.push([I18n.t("detail.contact"), contact, "contact"]); // 전화번호는 누르면 전화
   var host = fields.host || findInfo(lines, ["주최", "주관"]);
   if (host) rows.push([I18n.t("detail.host"), host]);
   var source = sourceLabel(event); // 인스타 "인스타그램 @계정" · 수원문화DB
@@ -1370,6 +1370,7 @@ function renderDetailMobile(event) {
     .map(function (row) {
       var value = escapeHtml(row[1]);
       if (row[2] === "place") value = detailPlaceCopyHtml(row[1]);
+      if (row[2] === "contact") value = detailContactHtml(row[1]);
       if (row[2] === "source") {
         value = '<a class="detail-source-link" href="' + escapeHtml(sourceLink) + '" target="_blank" rel="noopener">' + value + " →</a>";
       }
@@ -1389,6 +1390,15 @@ function renderDetailMobile(event) {
 
   // 위치: 주소 (없으면 장소명) — 복사는 정보 탭 '장소' 줄에서
   document.getElementById("detailAddress").textContent = address || I18n.t("detail.noLocation");
+}
+
+// 모바일 정보 표 '문의' 값: 전화번호만 tel: 링크, 나머지 글(부서 이름 등)은 그대로 (event-detail.js contactParts)
+function detailContactHtml(text) {
+  return contactParts(text)
+    .map(function (part) {
+      return part.tel ? '<a class="detail-tel-link" href="tel:' + part.tel + '">' + escapeHtml(part.text) + "</a>" : escapeHtml(part.text);
+    })
+    .join("");
 }
 
 // 모바일 정보 표 '장소' 값 = 누르면 주소 복사 단추 (PC pcPlaceCopyHtml 과 같은 아이콘)

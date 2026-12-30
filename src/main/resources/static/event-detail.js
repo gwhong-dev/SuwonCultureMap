@@ -51,6 +51,25 @@ function detailFields(event) {
   };
 }
 
+// 문의처 글에서 전화번호 찾기 → 글을 [{ text }, { text, tel }] 조각으로 (이어 붙이면 원문 그대로)
+// 지역번호 · 휴대폰(031-290-3565, 02)123-4567) · 대표번호(1588-1234). "1644~7" 은 앞 번호만, 줄여 쓴 ", 3068" 은 글자로 둠
+// 앞 숫자 확인은 lookbehind 대신 앞 글자를 함께 잡음 (사파리 16.4 전에는 lookbehind 가 문법 오류)
+function contactParts(text) {
+  var value = String(text == null ? "" : text);
+  var pattern = /(^|[^\d-])(0\d{1,2}[-.) ]{1,2}\d{3,4}[-. ]\d{4}|1[568]\d{2}-\d{4})(?![\d-])/g;
+  var parts = [];
+  var last = 0;
+  var m;
+  while ((m = pattern.exec(value))) {
+    var start = m.index + m[1].length;
+    if (start > last) parts.push({ text: value.substring(last, start) });
+    parts.push({ text: m[2], tel: m[2].replace(/\D/g, "") });
+    last = start + m[2].length;
+  }
+  if (last < value.length) parts.push({ text: value.substring(last) });
+  return parts;
+}
+
 function isInstagramEvent(event) {
   return event.source === "INSTAGRAM";
 }
@@ -135,6 +154,7 @@ if (typeof module !== "undefined") {
     eventPlace: eventPlace,
     fallbackTime: fallbackTime,
     detailFields: detailFields,
+    contactParts: contactParts,
     sourceLabel: sourceLabel,
     safeLink: safeLink,
     linkButtonText: linkButtonText,

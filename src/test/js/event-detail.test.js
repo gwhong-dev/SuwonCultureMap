@@ -12,6 +12,7 @@ const {
   cardImageUrl,
   cardFallbackInfo,
   detailFields,
+  contactParts,
   hasOriginalInfo,
 } = require("../../main/resources/static/event-detail.js");
 
@@ -168,4 +169,30 @@ test("수원문화DB PC 상세 본문: 안내 글 → 장소 · 시간 · 출처
   );
   assert.strictEqual(detailInfoText(swdbSingle), "장소: 수원시 팔달구 가상로 1\n출처: 수원문화DB(수원문화재단)");
   assert.strictEqual(linkButtonText(swdbMulti), "원문 보기 →");
+});
+
+// 문의처 전화 링크 (운영 12/30 문의처 글 모양)
+const tels = (text) => contactParts(text).filter((p) => p.tel).map((p) => p.tel);
+
+test("문의처: 전화번호만 링크 조각으로, 이어 붙이면 원문 그대로", () => {
+  assert.deepStrictEqual(contactParts("문화유산활용팀 031-290-3565"), [
+    { text: "문화유산활용팀 " },
+    { text: "031-290-3565", tel: "0312903565" },
+  ]);
+  assert.deepStrictEqual(tels("031-290-3642, 031-290-3643"), ["0312903642", "0312903643"]);
+  assert.deepStrictEqual(tels("문화예술부 예술교육팀(031-290-3552)"), ["0312903552"]);
+  assert.deepStrictEqual(tels("02-733-3706"), ["027333706"]);
+  assert.deepStrictEqual(tels("02) 6450-7075"), ["0264507075"]);
+  assert.deepStrictEqual(tels("1588-1234"), ["15881234"]);
+  for (const text of ["031-267-1644~7", "031-5191-3647, 3068, 3920", "가상 센터\n\n(031-290-3572)"]) {
+    assert.strictEqual(tels(text).length, 1, text);
+    assert.strictEqual(contactParts(text).map((p) => p.text).join(""), text);
+  }
+});
+
+test("문의처: 전화번호가 없으면 글자 그대로 (메일 · 이름 · 날짜 · 긴 숫자)", () => {
+  for (const text of ["test@example.com", "수원SK아트리움", "2026-12-30", "12031-290-35651"]) {
+    assert.deepStrictEqual(contactParts(text), [{ text }], text);
+  }
+  assert.deepStrictEqual(contactParts(null), []);
 });

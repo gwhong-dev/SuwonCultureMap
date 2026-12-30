@@ -4518,7 +4518,8 @@ body {
     cursor: pointer;
   }
   .detail-place-copy span,
-  .detail-source-link {
+  .detail-source-link,
+  .detail-tel-link {
     text-decoration: underline dotted;
     text-underline-offset: 3px;
   }
@@ -4527,7 +4528,8 @@ body {
     vertical-align: -2px;
     color: var(--sub);
   }
-  .detail-source-link {
+  .detail-source-link,
+  .detail-tel-link {
     color: inherit;
   }
   /* 출처 줄이 링크가 되면 아래 [인스타그램에서 보기] 단추는 겹치므로 숨김 */
