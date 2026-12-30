@@ -10,12 +10,12 @@ const {
   pcCategoryKey,
 } = require("../../main/resources/static/pc-search.js");
 
-test("펼침 목록 순서: 전체 분류 · 행사 · 공연 · 전시 · 축제 · 기타 · 찜한 행사만", () => {
-  assert.deepStrictEqual(PC_CATEGORY_MENU, ["all", "행사", "공연", "전시", "축제", "기타", "찜"]);
+test("펼침 목록 순서: 전체 분류 · 행사 · 공연 · 전시 · 축제 · 스포츠 · 교육 · 기타 · 찜한 행사만", () => {
+  assert.deepStrictEqual(PC_CATEGORY_MENU, ["all", "행사", "공연", "전시", "축제", "스포츠", "교육", "기타", "찜"]);
 });
 
-test("펼침 목록 줄: 행사 데이터에 없는 분류는 빼고, 전체 · 찜은 늘 (스포츠처럼 메뉴에 없는 분류는 안 보임)", () => {
-  assert.deepStrictEqual(pcCategoryRows(["all", "공연", "찜", "스포츠", "축제"]), ["all", "공연", "축제", "찜"]);
+test("펼침 목록 줄: 행사 데이터에 없는 분류는 빼고, 전체 · 찜은 늘 (메뉴에 없는 분류는 안 보임)", () => {
+  assert.deepStrictEqual(pcCategoryRows(["all", "공연", "찜", "교육", "없는분류", "스포츠", "축제"]), ["all", "공연", "축제", "스포츠", "교육", "찜"]);
   assert.deepStrictEqual(pcCategoryRows(["all"]), ["all", "찜"]);
 });
 
@@ -25,11 +25,11 @@ test("분류 개수: 다른 조건을 통과한 행사 중 그 분류 수, 전�
     { id: 2, category: "공연" },
     { id: 3, category: "전시" },
     { id: 4, category: "축제" },
-    { id: 5, category: "스포츠" }, // 메뉴에 없는 분류 → 전체에만
+    { id: 5, category: "없는분류" }, // 메뉴에 없는 분류 → 전체에만
   ];
   const favs = new Set([2, 4]);
   const counts = pcCategoryCounts(events, (id) => favs.has(id));
-  assert.deepStrictEqual(counts, { all: 5, 행사: 0, 공연: 2, 전시: 1, 축제: 1, 기타: 0, 찜: 2 });
+  assert.deepStrictEqual(counts, { all: 5, 행사: 0, 공연: 2, 전시: 1, 축제: 1, 스포츠: 0, 교육: 0, 기타: 0, 찜: 2 });
 });
 
 test("분류 개수: 찜은 '찜' 을 골랐을 때 조건의 행사로 셈 (진행 탭이 안 걸려 더 많을 수 있음)", () => {
@@ -41,7 +41,7 @@ test("분류 개수: 찜은 '찜' 을 골랐을 때 조건의 행사로 셈 (진
 });
 
 test("분류 개수: 행사가 없으면 모두 0", () => {
-  assert.deepStrictEqual(pcCategoryCounts([], () => false), { all: 0, 행사: 0, 공연: 0, 전시: 0, 축제: 0, 기타: 0, 찜: 0 });
+  assert.deepStrictEqual(pcCategoryCounts([], () => false), { all: 0, 행사: 0, 공연: 0, 전시: 0, 축제: 0, 스포츠: 0, 교육: 0, 기타: 0, 찜: 0 });
 });
 
 test("검색 지도 이동: 결과 0개 → 지도 그대로", () => {

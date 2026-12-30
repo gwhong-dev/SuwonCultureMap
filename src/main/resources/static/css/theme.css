@@ -40,6 +40,8 @@
   --cat-show-soft: #fbe6e5; --cat-show-ink: #b23a36; --cat-show-text: #8f2c29; /* 공연 (핀 #D9534F) */
   --cat-exhibit-soft: #f1e6f6; --cat-exhibit-ink: #7a3796; --cat-exhibit-text: #7a3796; /* 전시 (핀 #8E44AD) */
   --cat-festival-soft: #fdf0d9; --cat-festival-ink: #a5690a; --cat-festival-text: #8f5a08; /* 축제 (핀 #F5A623) */
+  --cat-sports-soft: #e3f2e6; --cat-sports-ink: #2b6e39; --cat-sports-text: #2b6e39; /* 스포츠 (핀 #3C9D4E) */
+  --cat-edu-soft: #dff1f3; --cat-edu-ink: #12636d; --cat-edu-text: #12636d; /* 교육 (핀 #148F9C) */
   --cat-etc-soft: #eceeee; --cat-etc-ink: #5f6a6b; --cat-etc-text: #5f6a6b; /* 기타 (핀 #7F8C8D) */
   --cat-fav-soft: #fff4e0; --cat-fav-ink: #a86a00; --cat-fav-text: #8c5a00; /* 찜한 행사만 */
   --success: #157a3c; /* 마이 페이지 "연동됨" 글자 (진한 초록, 흰 바탕 5.4:1) */
@@ -85,6 +87,8 @@
     --cat-show-soft: #3a1f1e; --cat-show-ink: #f0928d; --cat-show-text: #f0928d;
     --cat-exhibit-soft: #2e2136; --cat-exhibit-ink: #c99be0; --cat-exhibit-text: #c99be0;
     --cat-festival-soft: #3a2e1a; --cat-festival-ink: #e8a64a; --cat-festival-text: #e8a64a;
+    --cat-sports-soft: #1d2e21; --cat-sports-ink: #8fcb9b; --cat-sports-text: #8fcb9b;
+    --cat-edu-soft: #182d30; --cat-edu-ink: #7cc5ce; --cat-edu-text: #7cc5ce;
     --cat-etc-soft: #262a2a; --cat-etc-ink: #aab4b5; --cat-etc-text: #aab4b5;
     --cat-fav-soft: #3a2e1a; --cat-fav-ink: #e8a64a; --cat-fav-text: #e8a64a;
     --success: #4cc38a;
@@ -130,6 +134,8 @@
   --cat-show-soft: #3a1f1e; --cat-show-ink: #f0928d; --cat-show-text: #f0928d;
   --cat-exhibit-soft: #2e2136; --cat-exhibit-ink: #c99be0; --cat-exhibit-text: #c99be0;
   --cat-festival-soft: #3a2e1a; --cat-festival-ink: #e8a64a; --cat-festival-text: #e8a64a;
+  --cat-sports-soft: #1d2e21; --cat-sports-ink: #8fcb9b; --cat-sports-text: #8fcb9b;
+  --cat-edu-soft: #182d30; --cat-edu-ink: #7cc5ce; --cat-edu-text: #7cc5ce;
   --cat-etc-soft: #262a2a; --cat-etc-ink: #aab4b5; --cat-etc-text: #aab4b5;
   --cat-fav-soft: #3a2e1a; --cat-fav-ink: #e8a64a; --cat-fav-text: #e8a64a;
   --success: #4cc38a;

@@ -121,6 +121,8 @@ var CATEGORY_STYLE = {
   공연: { color: "#D9534F", emoji: "🎤" },
   전시: { color: "#8E44AD", emoji: "🎨" },
   축제: { color: "#F5A623", emoji: "🎉" },
+  스포츠: { color: "#3C9D4E", emoji: "⚽" },
+  교육: { color: "#148F9C", emoji: "📚" },
   기타: { color: "#7F8C8D", emoji: "📌" },
 };
 
@@ -419,7 +421,7 @@ function showEvents(events) {
 }
 
 // ===== 카테고리 드롭다운 순서 고정 + "찜"(가상 카테고리) 추가 =====
-var CATEGORY_ORDER = ["행사", "공연", "전시", "축제", "찜", "기타"];
+var CATEGORY_ORDER = ["행사", "공연", "전시", "축제", "스포츠", "교육", "찜", "기타"];
 
 function setupCategoryOptions(events) {
   var categories = [...new Set(events.map((e) => e.category))];
@@ -2017,13 +2019,15 @@ function updateChipActive() {
 // ----- PC 분류 칩 + 펼침 목록 (11/13 확정 시안 R5 A4 — docs/design/2026-11-13-pc-pending.md "② 검색 · 분류") -----
 // 칩 [아이콘 칸 · 이름 · ▾] → 펼침 목록 listbox (선 아이콘 + 분류 색 바탕 + 개수). 고른 값은 숨긴 #categorySelect 에
 // 순서 · 개수 · 키보드 판정은 pc-search.js, 색은 theme.css --cat-<분류>-soft · ink · text (지도 핀 CATEGORY_STYLE 과 같은 계열)
-var CAT_SLUG = { all: "all", 행사: "event", 공연: "show", 전시: "exhibit", 축제: "festival", 기타: "etc", 찜: "fav" };
+var CAT_SLUG = { all: "all", 행사: "event", 공연: "show", 전시: "exhibit", 축제: "festival", 스포츠: "sports", 교육: "edu", 기타: "etc", 찜: "fav" };
 var CAT_ICON_PATHS = {
   all: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', // 네모 4칸
   event: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', // 달력
   show: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', // 음표
   exhibit: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M6.5 16.5l4-5 3 3.5 2-2 2.5 3.5"/><circle cx="15.5" cy="9" r="1.3"/>', // 액자(산 그림)
   festival: '<path d="M5.5 21V3.5"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/>', // 깃발
+  sports: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c3 3.5 3 8.5 0 12M18 6c-3 3.5-3 8.5 0 12"/>', // 공
+  edu: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>', // 펼친 책
   etc: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>', // 점 3개
   fav: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', // 하트
 };

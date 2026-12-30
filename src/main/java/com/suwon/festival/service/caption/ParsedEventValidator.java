@@ -17,8 +17,7 @@ public final class ParsedEventValidator {
   static final int PLACE_MAX = 500;
   static final int TIME_TEXT_MAX = 1000;
 
-  // 프런트 CATEGORY_STYLE(index.html) 4종 + 스포츠 · 교육. 이 밖의 값은 "기타"
-  // (스포츠 · 교육은 지금 프런트에서 "기타" 마커로 보임 → 6단계에서 스타일 추가)
+  // 프런트 CATEGORY_STYLE(js/index.js)와 같은 분류. 이 밖의 값은 "기타"
   public static final Set<String> CATEGORIES = Set.of("행사", "공연", "전시", "축제", "스포츠", "교육", "기타");
 
   public record Result(CandidateStatus status, ParsedEvent event, String reason, List<String> warnings) {
